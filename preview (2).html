@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger &amp; Reel — Personal Admin Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Exact 5-theme token system from full-stack/frontend/src/index.css */
+  :root{
+    --bg:#F5F6FA; --card:#FFFFFF; --surface:#F2F3F7; --border:#E7E9F0; --text:#1A1D26; --muted:#8A8FA3;
+    --accent:#4F46E5; --accent-soft:#EEF0FF; --success:#1E9E6B; --success-soft:#E7F7F0;
+    --danger:#E0483E; --danger-soft:#FDEDEC; --warn:#D98C1D; --warn-soft:#FDF3E3;
+    --game-accent:#D98C1D; --game-soft:#FDF3E3;
+    --bills-accent:#1E9E6B; --bills-soft:#E7F7F0;
+    --nav-text:#4B5060;
+  }
+  :root[data-theme="dark"]{
+    --bg:#15161C; --card:#1E2028; --surface:#15161D; --border:#2C2F3A; --text:#EDEEF3; --muted:#8B90A3;
+    --accent:#7C6EF0; --accent-soft:#2A2650; --success:#34C98C; --success-soft:#123324;
+    --danger:#F06860; --danger-soft:#3B1A18; --warn:#E4A94A; --warn-soft:#3A2C10;
+    --game-accent:#E4A94A; --game-soft:#3A2C10;
+    --bills-accent:#34C98C; --bills-soft:#123324;
+    --nav-text:#A2A7B8;
+  }
+  :root[data-theme="oled"]{
+    --bg:#000000; --card:#0B0C10; --surface:#121318; --border:#232530; --text:#F2F2F5; --muted:#84899C;
+    --accent:#8A7DFF; --accent-soft:#1D1840; --success:#2FD696; --success-soft:#0E2A1C;
+    --danger:#F2726A; --danger-soft:#301412; --warn:#E9B155; --warn-soft:#302408;
+    --game-accent:#E9B155; --game-soft:#302408;
+    --bills-accent:#2FD696; --bills-soft:#0E2A1C;
+    --nav-text:#A2A7B8;
+  }
+  :root[data-theme="blue"]{
+    --bg:#EAF2FB; --card:#FFFFFF; --surface:#F1F6FC; --border:#D3E3F5; --text:#12263F; --muted:#5D7A9A;
+    --accent:#1E6FE0; --accent-soft:#DDEBFF; --success:#1E9E6B; --success-soft:#E7F7F0;
+    --danger:#E0483E; --danger-soft:#FDEDEC; --warn:#D98C1D; --warn-soft:#FDF3E3;
+    --game-accent:#D98C1D; --game-soft:#FDF3E3;
+    --bills-accent:#1E9E6B; --bills-soft:#E7F7F0;
+    --nav-text:#3B5573;
+  }
+  :root[data-theme="green"]{
+    --bg:#EFF7F1; --card:#FFFFFF; --surface:#F3FAF5; --border:#D7EBDC; --text:#152B1C; --muted:#5E8069;
+    --accent:#1E9E6B; --accent-soft:#E1F5E9; --success:#1E9E6B; --success-soft:#E7F7F0;
+    --danger:#E0483E; --danger-soft:#FDEDEC; --warn:#D98C1D; --warn-soft:#FDF3E3;
+    --game-accent:#D98C1D; --game-soft:#FDF3E3;
+    --bills-accent:#1E9E6B; --bills-soft:#E1F5E9;
+    --nav-text:#3C5C46;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;transition:background 0.15s,color 0.15s;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  button,input,select,textarea{font-family:inherit;}
+  .shell{display:flex;min-height:100vh;}
+
+  /* FULL 250px SIDEBAR (matches full-stack/frontend/src/app/Sidebar.tsx) */
+  .sidebar{width:250px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:20;}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px;cursor:pointer;}
+  .brand-icon{width:36px;height:36px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .brand-name{font-weight:700;font-size:15px;line-height:1.15;}
+  .brand-sub{font-size:11.5px;color:var(--muted);}
+  .nav-group{margin-bottom:14px;}
+  .nav-group.divider{border-top:1px solid var(--border);padding-top:14px;}
+  .nav-label{font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;padding:0 10px;margin-bottom:6px;}
+  .nav-row{position:relative;display:flex;align-items:center;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--nav-text);font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;transition:background 0.12s,color 0.12s;}
+  .nav-item:hover{background:var(--surface);color:var(--text);}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+  .nav-item.sub{padding-left:30px;font-size:13px;}
+  .nav-item svg{flex-shrink:0;}
+  .nav-flyout-trigger{position:absolute;right:6px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 5px;border-radius:4px;}
+  .nav-flyout-trigger:hover{background:var(--accent-soft);color:var(--accent);}
+
+  /* FLYOUT POPUP */
+  .flyout-popup{position:fixed;width:240px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,0.22);padding:8px;z-index:100;display:none;}
+  .flyout-popup.open{display:block;}
+  .flyout-header{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);padding:8px 12px 6px;}
+  .flyout-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;}
+  .flyout-item:hover{background:var(--surface);}
+  .flyout-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+  .flyout-divider{height:1px;background:var(--border);margin:6px 0;}
+
+  /* MAIN + TOPBAR (matches Shell.tsx) */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:15;}
+  .search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 12px;width:340px;max-width:100%;position:relative;}
+  .search-box input{border:none;background:none;outline:none;font-size:13px;color:var(--text);width:100%;}
+  .search-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,0.16);z-index:60;max-height:300px;overflow-y:auto;display:none;}
+  .search-dropdown.open{display:block;}
+  .search-result{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);}
+  .search-result:last-child{border-bottom:none;}
+  .search-result:hover{background:var(--surface);}
+  .topbar-right{display:flex;align-items:center;gap:10px;}
+  .icon-btn{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:9px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);}
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .bell-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--danger);}
+  .theme-select{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;outline:none;}
+  .profile{display:flex;align-items:center;gap:8px;padding-left:6px;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+  .profile-name{font-size:12.5px;font-weight:600;line-height:1.15;}
+  .profile-sub{font-size:11px;color:var(--muted);}
+
+  .content{padding:26px 28px 66px;flex:1;}
+  .app-info-bar{position:fixed;left:250px;right:0;bottom:0;height:34px;background:var(--card);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:11.5px;color:var(--muted);z-index:10;}
+
+  /* NOTIFICATIONS PANEL */
+  .notif-panel{position:fixed;top:58px;right:24px;width:340px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,0.22);z-index:90;display:none;overflow:hidden;}
+  .notif-panel.open{display:block;}
+  .notif-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:13.5px;}
+  .notif-tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--border);overflow-x:auto;}
+  .notif-tab{background:none;border:none;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 9px;border-radius:999px;cursor:pointer;}
+  .notif-tab.active{background:var(--accent-soft);color:var(--accent);}
+  .notif-item{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start;font-size:12.5px;cursor:pointer;}
+  .notif-item:hover{background:var(--surface);}
+  .notif-item:last-child{border-bottom:none;}
+
+  /* PAGE HEAD & BUTTONS */
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:16px;flex-wrap:wrap;}
+  .page-head h1{font-size:24px;font-weight:800;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+  .page-head p{font-size:13.5px;color:var(--muted);margin:0;}
+  .btn-primary{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+  .btn-primary:hover{opacity:0.92;}
+  .btn-primary.game{background:var(--game-accent);color:#fff;}
+  .btn-primary.bills{background:var(--bills-accent);color:#fff;}
+  .btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+  .mini-btn{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:600;color:var(--text);cursor:pointer;}
+  .mini-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .f-select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:8px;font-size:12.5px;outline:none;cursor:pointer;}
+  .f-select:focus{border-color:var(--accent);}
+
+  /* CHIPS & TABS */
+  .status-tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;overflow-x:auto;}
+  .status-tab{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .status-tab:hover{background:var(--surface);color:var(--text);}
+  .status-tab.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+  .status-tab.active.game{background:var(--game-soft);border-color:var(--game-accent);color:var(--game-accent);}
+  .tab-badge{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--surface);color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+  .status-tab.active .tab-badge{background:var(--accent);color:#fff;}
+  .status-tab.active.game .tab-badge{background:var(--game-accent);color:#fff;}
+  .chip{background:var(--card);border:1px solid var(--border);color:var(--nav-text);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;}
+  .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
+
+  /* KPI, CHARTS, TABLES, CARDS */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
+  .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+  .kpi-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;}
+  .kpi-val{font-size:25px;font-weight:800;margin-top:8px;}
+  .kpi-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+
+  .chart-row{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:18px;}
+  .chart-row.equal{grid-template-columns:1fr 1fr;}
+  .chart-row.thirds{grid-template-columns:repeat(3,1fr);}
+  .chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;}
+  .chart-card h3{font-size:14.5px;font-weight:700;margin:0 0 4px;}
+  .chart-card .sub{font-size:12px;color:var(--muted);margin:0 0 14px;}
+
+  .bars{display:flex;align-items:flex-end;justify-content:space-around;gap:12px;height:145px;padding-top:10px;}
+  .bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;}
+  .bar{width:30px;background:var(--accent);border-radius:6px 6px 0 0;opacity:0.9;}
+  .bar-val{font-size:10.5px;color:var(--text);font-weight:600;}
+  .bar-label{font-size:11px;color:var(--muted);white-space:nowrap;}
+
+  .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px;}
+  .table-scroll{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:11px 16px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface);}
+  td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--surface);}
+
+  .stats-table-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+  .stats-table-header h3{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .nested-subrow td:first-child{padding-left:34px;color:var(--muted);font-size:12.5px;}
+  .total-row td{font-weight:700;background:var(--surface);}
+  .milestone-footer{padding:12px 18px;background:var(--surface);border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+
+  .insights-banner{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:15px 18px;margin-bottom:18px;}
+  .insights-header{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .insight-item{font-size:12.5px;line-height:1.55;color:var(--muted);margin-bottom:5px;display:flex;align-items:flex-start;gap:8px;}
+  .insight-item:last-child{margin-bottom:0;}
+
+  .stat-list{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-size:13px;border-bottom:1px solid var(--border);}
+  .stat-row:last-child{border-bottom:none;}
+  .stat-row .v{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;}
+  .badge.success{background:var(--success-soft);color:var(--success);}
+  .badge.warn{background:var(--warn-soft);color:var(--warn);}
+  .badge.neutral{background:var(--accent-soft);color:var(--accent);}
+  .badge.danger{background:var(--danger-soft);color:var(--danger);}
+
+  .sub-surface{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+  .progress-track{height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .progress-bar{height:100%;background:var(--accent);}
+
+  .franchise-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:16px;}
+  .franchise-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:transform 0.12s,border-color 0.12s;}
+  .franchise-card:hover{transform:translateY(-2px);border-color:var(--accent);}
+  .fc-title{font-size:14.5px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .fc-sub{font-size:12px;color:var(--muted);margin-bottom:10px;}
+
+  .preview-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 14px;border-radius:9px;margin-bottom:16px;background:var(--accent-soft);border:1px solid var(--accent);font-size:12.5px;color:var(--accent);font-weight:500;}
+
+  /* MODALS (matching ModalRoot.tsx) */
+  .modal-overlay{position:fixed;inset:0;background:rgba(10,12,20,0.58);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.on{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.35);}
+  .modal h2{margin:0 0 4px;font-size:18px;font-weight:800;}
+  .modal-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;}
+  .mfield{margin-bottom:12px;}
+  .mfield label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+  .mfield input,.mfield select,.mfield textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;color:var(--text);outline:none;}
+  .mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--accent);}
+  .mrow2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .type-selector-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all 0.15s;}
+  .type-selector-card:hover{border-color:var(--accent);}
+  .type-selector-card.active{border-color:var(--game-accent);background:var(--game-soft);}
+
+  /* QUICK TIMELINE */
+  .timeline-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .timeline-item:last-child{border-bottom:none;}
+  .timeline-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+  @media (max-width: 1024px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .chart-row,.chart-row.equal,.chart-row.thirds{grid-template-columns:1fr;}
+  }
+  @media (max-width: 760px){
+    .sidebar{display:none;}
+    .app-info-bar{left:0;}
+    .content{padding:16px 14px 56px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- FULL SIDEBAR (matches full-stack/frontend/src/app/Sidebar.tsx) -->
+  <aside class="sidebar">
+    <div class="brand" onclick="navigate('home')">
+      <div class="brand-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Ledger &amp; Reel</div>
+        <div class="brand-sub">Personal admin</div>
+      </div>
+    </div>
+    <div id="navContainer"></div>
+  </aside>
+
+  <!-- CATALOG FLYOUT POPUP (for Tracker Library ⊞ button) -->
+  <div class="flyout-popup" id="catalogFlyout"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="main">
+    <header class="topbar">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="globalInput" placeholder="Search titles, games, bills..." oninput="onGlobalSearch(this.value)" onfocus="onGlobalSearch(this.value)">
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+      <div class="topbar-right">
+        <select class="theme-select" id="themeSelect" onchange="setTheme(this.value)" title="Switch Theme">
+          <option value="light">☀️ Light</option>
+          <option value="dark">🌙 Dark</option>
+          <option value="oled">⬛ OLED</option>
+          <option value="blue">🔵 Blue</option>
+          <option value="green">🟢 Green</option>
+        </select>
+        <div id="topbarActionWrap"></div>
+        <button class="icon-btn" onclick="toggleNotifications(event)" title="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-dot"></span>
+        </button>
+        <div class="profile" onclick="navigate('settings')" title="Settings & Preferences">
+          <div class="avatar">LR</div>
+          <div>
+            <div class="profile-name">Personal</div>
+            <div class="profile-sub">Preview Mode</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="workspaceContent"></main>
+  </div>
+</div>
+
+<!-- BOTTOM APP INFO BAR -->
+<footer class="app-info-bar">
+  <span id="infoBarLeft">Ledger &amp; Reel · Standalone HTML Preview (UI matched to full-stack · Sample Data Only)</span>
+  <span id="infoBarRight" class="mono"></span>
+</footer>
+
+<!-- NOTIFICATIONS DROPDOWN -->
+<div class="notif-panel" id="notifPanel" onclick="event.stopPropagation()">
+  <div class="notif-head">
+    <span>Notifications</span>
+    <span class="badge neutral">Preview</span>
+  </div>
+  <div class="notif-tabs">
+    <button class="notif-tab active" onclick="setNotifTab('All', this)">All</button>
+    <button class="notif-tab" onclick="setNotifTab('Bills', this)">Bills</button>
+    <button class="notif-tab" onclick="setNotifTab('Reminders', this)">Reminders</button>
+    <button class="notif-tab" onclick="setNotifTab('System', this)">System</button>
+  </div>
+  <div id="notifList"></div>
+</div>
+
+<!-- MEDIA ADD MODAL -->
+<div class="modal-overlay" id="itemModal" onclick="if(event.target===this)closeModal('itemModal')">
+  <div class="modal">
+    <h2>Add New Media Title</h2>
+    <p class="modal-sub">Tracks rewatches &amp; duplicate warnings automatically</p>
+    <div class="mfield"><label>Title *</label><input type="text" id="mTitle" placeholder="e.g. RRR, Inception, Dark"></div>
+    <div class="mrow2">
+      <div class="mfield"><label>Catalog *</label>
+        <select id="mCatalog" onchange="document.getElementById('modalIndianFields').style.display=this.value==='indian'?'grid':'none'">
+          <option value="hollywood">Hollywood</option>
+          <option value="indian" selected>Indian Cinema</option>
+          <option value="tv_dramas">TV Dramas &amp; Shows</option>
+          <option value="anime">Anime</option>
+        </select>
+      </div>
+      <div class="mfield"><label>Format *</label>
+        <select id="mFormat"><option value="Movie">Movie</option><option value="Series">Series</option></select>
+      </div>
+    </div>
+    <div class="mrow2" id="modalIndianFields">
+      <div class="mfield"><label>Industry</label>
+        <select id="mIndustry">
+          <option value="Tollywood">Tollywood (Telugu)</option>
+          <option value="Bollywood">Bollywood (Hindi)</option>
+          <option value="Kollywood">Kollywood (Tamil)</option>
+          <option value="Mollywood">Mollywood (Malayalam)</option>
+          <option value="Sandalwood">Sandalwood (Kannada)</option>
+        </select>
+      </div>
+      <div class="mfield"><label>Language</label><input type="text" id="mLanguage" value="Telugu"></div>
+    </div>
+    <div class="mrow2">
+      <div class="mfield"><label>Watch Status *</label>
+        <select id="mStatus">
+          <option value="watchlist">Watchlist</option>
+          <option value="watching">Currently Watching</option>
+          <option value="watched">Watched (Completed)</option>
+          <option value="dropped">Dropped</option>
+        </select>
+      </div>
+      <div class="mfield"><label>Franchise (Optional)</label>
+        <select id="mFranchise">
+          <option value="">None (Standalone)</option>
+          <option value="LCU">Lokesh Cinematic Universe (LCU)</option>
+          <option value="MCU">Marvel Cinematic Universe (MCU)</option>
+          <option value="YRF_SPY">YRF Spy Universe</option>
+          <option value="DEMON_SLAYER">Demon Slayer Saga</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('itemModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveMediaItem()">Save Title</button>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER UNIFIED GAME ADD MODAL -->
+<div class="modal-overlay" id="gameModal" onclick="if(event.target===this)closeModal('gameModal')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <h2>Add to Games Library</h2>
+      <span class="badge neutral" id="modalTypeBadge">Radar Prospect</span>
+    </div>
+    <p class="modal-sub">Pick whether you're tracking an unreleased teaser, purchased game, or completed history</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div id="typeCardRadar" class="type-selector-card active" onclick="setAddGameType('Radar')">
+        <div style="font-size:16px">🎯</div><div style="font-weight:700;font-size:12px">Unreleased</div><div style="font-size:10.5px;color:var(--muted)">Teaser / Trailer</div>
+      </div>
+      <div id="typeCardOwned" class="type-selector-card" onclick="setAddGameType('Owned')">
+        <div style="font-size:16px">🛒</div><div style="font-weight:700;font-size:12px">Purchased</div><div style="font-size:10.5px;color:var(--muted)">Backlog / Playing</div>
+      </div>
+      <div id="typeCardFinished" class="type-selector-card" onclick="setAddGameType('Finished')">
+        <div style="font-size:16px">✅</div><div style="font-weight:700;font-size:12px">Completed</div><div style="font-size:10.5px;color:var(--muted)">Past History</div>
+      </div>
+    </div>
+    <div class="mfield"><label>Game Title *</label><input type="text" id="gTitle" placeholder="e.g. GTA VI, Elden Ring, Hollow Knight"></div>
+    <div class="mrow2">
+      <div class="mfield"><label>Platform *</label>
+        <select id="gPlatform">
+          <option value="PC">PC (Steam / Epic)</option>
+          <option value="PS5" selected>PlayStation 5</option>
+          <option value="Xbox Series X|S">Xbox Series X|S</option>
+          <option value="Nintendo Switch">Nintendo Switch</option>
+        </select>
+      </div>
+      <div class="mfield"><label>Genre *</label>
+        <select id="gGenre">
+          <option value="Action RPG">Action RPG</option>
+          <option value="Open World Action">Open World Action</option>
+          <option value="Rogue-lite">Rogue-lite</option>
+          <option value="Metroidvania">Metroidvania</option>
+          <option value="CRPG / Strategy">CRPG / Strategy</option>
+          <option value="Shooter / FPS">Shooter / FPS</option>
+        </select>
+      </div>
+    </div>
+    <div id="sectionRadarFields" class="sub-surface" style="border-left:3px solid var(--game-accent);margin-bottom:12px;">
+      <div class="mrow2">
+        <div class="mfield"><label>Latest Reveal</label>
+          <select id="gRevealStage">
+            <option value="Announced">Announced</option>
+            <option value="Teaser Video">Teaser Video</option>
+            <option value="Gameplay Showcase" selected>Gameplay Showcase</option>
+            <option value="Release Date Set">Release Date Set</option>
+          </select>
+        </div>
+        <div class="mfield"><label>Release Window</label><input type="text" id="gReleaseWindow" value="2027"></div>
+      </div>
+      <div class="mfield"><label>Impression Notes</label><textarea id="gNotes" rows="2" placeholder="Trailer notes..."></textarea></div>
+      <div class="mrow2">
+        <div class="mfield"><label>Target Price (₹)</label><input type="number" id="gTargetPrice" value="4999"></div>
+        <div class="mfield"><label>Discovered Year</label><input type="number" id="gDiscoveredYear" value="2026"></div>
+      </div>
+    </div>
+    <div id="sectionOwnedFields" class="sub-surface" style="display:none;border-left:3px solid var(--success);margin-bottom:12px;">
+      <div class="mrow2">
+        <div class="mfield"><label>Storefront *</label>
+          <select id="gStorefront"><option>Steam</option><option>PlayStation Store</option><option>Microsoft Store</option><option>Epic Games</option></select>
+        </div>
+        <div class="mfield"><label>Price Paid (₹) *</label><input type="number" id="gPricePaid" value="2999"></div>
+      </div>
+      <div class="mrow2">
+        <div class="mfield"><label>Purchase Date *</label><input type="date" id="gPurchaseDate"></div>
+        <div class="mfield"><label>Placement</label><select id="gActivePlacement"><option value="Backlog">Backlog</option><option value="Playing">Playing</option></select></div>
+      </div>
+      <div class="mfield"><label>Hours Played</label><input type="number" id="gHoursPlayed" value="0"></div>
+    </div>
+    <div id="sectionFinishedFields" class="sub-surface" style="display:none;border-left:3px solid var(--accent);margin-bottom:12px;">
+      <div class="mrow2">
+        <div class="mfield"><label>Total Hours *</label><input type="number" id="gFinishedHours" value="25"></div>
+        <div class="mfield"><label>Completed Date</label><input type="date" id="gCompletedDate"></div>
+      </div>
+      <div class="mrow2">
+        <div class="mfield"><label>Storefront</label><select id="gFinishedStore"><option>Steam</option><option>PlayStation Store</option><option>Microsoft Store</option></select></div>
+        <div class="mfield"><label>Price Paid (₹)</label><input type="number" id="gFinishedPrice" value="2499"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('gameModal')">Cancel</button>
+      <button class="btn-primary game" onclick="saveMasterGameForm()">Save to Games Library</button>
+    </div>
+  </div>
+</div>
+
+<!-- BILLS: ADD SERVICE MODAL (matches full-stack ModalRoot.tsx) -->
+<div class="modal-overlay" id="serviceModal" onclick="if(event.target===this)closeModal('serviceModal')">
+  <div class="modal">
+    <h2>Add service</h2>
+    <p class="modal-sub">Create a recurring subscription, recharge, utility, or Prime add-on</p>
+    <div class="mfield"><label>Service name *</label><input type="text" id="sName" placeholder="e.g. Prime Ad-Free, Anime Times, Tata Play"></div>
+    <div class="mrow2">
+      <div class="mfield"><label>Category *</label>
+        <select id="sCategory"><option>OTT</option><option>Utilities</option><option>Recharges</option><option>Other</option></select>
+      </div>
+      <div class="mfield"><label>Status</label>
+        <select id="sStatus"><option>Active</option><option>Paused</option><option>Cancelled</option></select>
+      </div>
+    </div>
+    <div class="mrow2">
+      <div class="mfield"><label>Price (₹) *</label><input type="number" step="0.01" id="sCost" placeholder="₹"></div>
+      <div class="mfield"><label>Billing cycle *</label>
+        <select id="sCycle" onchange="onServiceCycleChange()">
+          <option value="Monthly">Monthly (30 Days)</option>
+          <option value="28 Days">28 Days (Recharge)</option>
+          <option value="56 Days">56 Days (Recharge)</option>
+          <option value="84 Days">84 Days (Quarterly Recharge)</option>
+          <option value="Quarterly">Quarterly (90 Days)</option>
+          <option value="180 Days">180 Days (Half-Yearly)</option>
+          <option value="Yearly">Yearly (365 Days)</option>
+          <option value="Custom">Custom Days</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfield" id="sCustomDaysWrap" style="display:none;">
+      <label>Custom Validity in Days *</label>
+      <input type="number" id="sCustomDays" value="365">
+    </div>
+    <div class="mrow2">
+      <div class="mfield"><label>Start Date</label><input type="date" id="sStartDate" onchange="recalcServiceRenewal()"></div>
+      <div class="mfield"><label>Next Renewal</label><input type="date" id="sRenewalDate"></div>
+    </div>
+    <div class="mfield"><label>Remark (optional)</label><input type="text" id="sRemark" placeholder="e.g. Base plan + add-on note or app value vs paid"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('serviceModal')">Cancel</button>
+      <button class="btn-primary bills" onclick="saveBillService()">Save service</button>
+    </div>
+  </div>
+</div>
+
+<!-- BILLS: LOG PAYMENT MODAL (matches full-stack LogPaymentModal in ModalRoot.tsx) -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)closeModal('paymentModal')">
+  <div class="modal">
+    <h2>Log payment / subscription status</h2>
+    <p class="modal-sub">Log payment or pause month, custom validity days &amp; manual/auto due date</p>
+    <div class="mrow2">
+      <div class="mfield"><label>Service *</label><select id="pService" onchange="onPaymentServiceChange()"></select></div>
+      <div class="mfield"><label>Payment / Month status *</label>
+        <select id="pStatus" onchange="onPaymentStatusChange()">
+          <option value="Paid">Paid</option>
+          <option value="Paused">Paused (No payment / ₹0)</option>
+          <option value="Pending">Pending</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+      </div>
+    </div>
+    <div class="mrow2">
+      <div class="mfield"><label>Date *</label><input type="date" id="pDate" onchange="recalcPaymentDue()"></div>
+      <div class="mfield"><label>Amount (₹) *</label><input type="number" step="0.01" id="pAmount" placeholder="₹ actual cash paid"></div>
+    </div>
+    <div class="mrow2">
+      <div class="mfield"><label>Payment method</label>
+        <select id="pMethod"><option>UPI</option><option>Credit Card</option><option>Debit Card</option><option>Net Banking</option><option>Auto-Debit</option></select>
+      </div>
+      <div class="mfield"><label>Billing cycle / Recharge validity *</label>
+        <select id="pCycle" onchange="onPaymentCycleChange()">
+          <option value="Default">Default</option>
+          <option value="Monthly">Monthly (30 Days)</option>
+          <option value="28 Days">28 Days</option>
+          <option value="56 Days">56 Days</option>
+          <option value="84 Days">84 Days</option>
+          <option value="Quarterly">Quarterly (90 Days)</option>
+          <option value="180 Days">180 Days (ACT)</option>
+          <option value="Yearly">Yearly (365 Days)</option>
+          <option value="Custom">Custom Days</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfield" id="pCustomDaysWrap" style="display:none;">
+      <label style="color:var(--accent)">⚡ Enter Custom Validity in Days *</label>
+      <input type="number" id="pCustomDays" value="330" oninput="recalcPaymentDue()">
+    </div>
+    <div class="sub-surface" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label style="font-size:12px;font-weight:700;margin:0">📅 Next Due Date / Renewal Date *</label>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="chip active" id="dueModeAuto" onclick="setPaymentDueMode('auto')">⚡ Auto-calc</button>
+          <button type="button" class="chip" id="dueModeManual" onclick="setPaymentDueMode('manual')">✏️ Manual</button>
+        </div>
+      </div>
+      <input type="date" id="pNextRenewal" oninput="setPaymentDueMode('manual')" style="width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-weight:600;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
+        <span style="font-size:11px;color:var(--muted);align-self:center">Presets:</span>
+        <button type="button" class="mini-btn" onclick="applyPaymentPreset(28)">28d</button>
+        <button type="button" class="mini-btn" onclick="applyPaymentPreset(56)">56d</button>
+        <button type="button" class="mini-btn" onclick="applyPaymentPreset(84)">84d</button>
+        <button type="button" class="mini-btn" onclick="applyPaymentPreset(90)">90d</button>
+        <button type="button" class="mini-btn" onclick="applyPaymentPreset(180)">180d (ACT)</button>
+        <button type="button" class="mini-btn" onclick="applyPaymentPreset(365)">365d</button>
+        <button type="button" class="mini-btn" onclick="applyPaymentMonthPreset(1)">+1 Mo</button>
+      </div>
+    </div>
+    <div class="mfield"><label>Remark <span style="font-weight:400;color:var(--muted)">(optional — use for app value vs paid, offer details, etc.)</span></label>
+      <input type="text" id="pRemark" placeholder="e.g. Paid ₹4,013 vs ₹4,400 app value (1 mo free)">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn-primary bills" id="pSaveBtn" onclick="savePaymentLog()">Save payment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   EXISTING SAMPLE DATA (preserved verbatim — no personal DB data added)
+   ============================================================ */
+const DB_TOTALS = {
+  total: 159,
+  watched: 81,
+  rewatches: 14,
+  backlog: 76,
+  watching: 2,
+  indianMovies: 121,
+  tollywood: 85,
+  bollywood: 26,
+  kollywood: 10,
+  indianSeries: 6,
+  hollywoodMovies: 6,
+  hollywoodSeries: 6,
+  animeMovies: 5,
+  animeSeries: 6,
+  tvDramas: 9,
+  telugu: 85,
+  hindi: 26,
+  tamil: 10,
+  english: 15,
+  japanese: 11,
+  koreanOther: 12,
+  watchedIndianMovies: 54,
+  watchedIndianSeries: 3,
+  watchedHollywoodMovies: 5,
+  watchedHollywoodSeries: 4,
+  watchedAnimeMovies: 4,
+  watchedAnimeSeries: 5,
+  watchedTvDramas: 6
+};
+
+let mediaItems = [
+  {id:1, title:'RRR', catalog:'indian', industry:'Tollywood', language:'Telugu', format:'Movie', status:'watched', rewatches:2, year:2026, franchise:''},
+  {id:2, title:'Salaar', catalog:'indian', industry:'Tollywood', language:'Telugu', format:'Movie', status:'watching', rewatches:0, year:2026, franchise:''},
+  {id:3, title:'Kaithi', catalog:'indian', industry:'Kollywood', language:'Tamil', format:'Movie', status:'watched', rewatches:1, year:2026, franchise:'LCU', order:1},
+  {id:4, title:'Vikram', catalog:'indian', industry:'Kollywood', language:'Tamil', format:'Movie', status:'watched', rewatches:1, year:2026, franchise:'LCU', order:2},
+  {id:5, title:'Leo', catalog:'indian', industry:'Kollywood', language:'Tamil', format:'Movie', status:'watchlist', rewatches:0, year:2026, franchise:'LCU', order:3},
+  {id:6, title:'Iron Man', catalog:'hollywood', industry:'Hollywood', language:'English', format:'Movie', status:'watched', rewatches:3, year:2026, franchise:'MCU', order:1},
+  {id:7, title:'The Avengers', catalog:'hollywood', industry:'Hollywood', language:'English', format:'Movie', status:'watched', rewatches:2, year:2026, franchise:'MCU', order:2},
+  {id:8, title:'Stranger Things', catalog:'tv_dramas', industry:'US', language:'English', format:'Series', status:'watchlist', rewatches:0, year:2026, franchise:''},
+  {id:9, title:'Money Heist', catalog:'tv_dramas', industry:'Spain', language:'Spanish', format:'Series', status:'watched', rewatches:1, year:2026, franchise:''},
+  {id:10, title:'Demon Slayer', catalog:'anime', industry:'Japan', language:'Japanese', format:'Series', status:'watching', rewatches:0, year:2026, franchise:'DEMON_SLAYER', order:1},
+  {id:11, title:'One Piece', catalog:'anime', industry:'Japan', language:'Japanese', format:'Series', status:'watching', rewatches:0, year:2026, franchise:'', eps:1120}
+];
+
+let gamesData = [
+  {id:'r1', title:'GTA VI', platform:'PS5', genre:'Open World Crime', status:'Radar', isOwned:false, hours:0,
+    radar:{discoveredYear:2022, latestReveal:'Gameplay Showcase', window:'2027', notes:'Announced 2022. Loved Vice City trailer. Day 1 buy when budget allows.', targetPrice:4999}},
+  {id:'r2', title:"Marvel's Wolverine", platform:'PS5', genre:'Action Adventure', status:'Radar', isOwned:false, hours:0,
+    radar:{discoveredYear:2021, latestReveal:'Teaser Video', window:'TBA', notes:'Insomniac teaser. Waiting for full gameplay showcase.', targetPrice:3999}},
+  {id:'r3', title:'Phantom Blade Zero', platform:'PC', genre:'Hack & Slash Action', status:'Radar', isOwned:false, hours:0,
+    radar:{discoveredYear:2024, latestReveal:'Gameplay Showcase', window:'2027', notes:'Saw gameplay on Insta reel. Fast paced combat like Wukong.', targetPrice:2499}},
+  {id:'g1', title:'Elden Ring', platform:'PC', genre:'Action RPG', status:'Playing', isOwned:true, hours:64, price:3999, store:'Steam', date:'2026-06-12'},
+  {id:'g2', title:'Hades II', platform:'PC', genre:'Rogue-lite', status:'Completed', isOwned:true, hours:22, price:899, store:'Steam', date:'2026-05-02'},
+  {id:'g3', title:"Baldur's Gate 3", platform:'PS5', genre:'CRPG', status:'Backlog', isOwned:true, hours:0, price:3499, store:'PlayStation Store', date:'2026-07-05'},
+  {id:'g4', title:'Cyberpunk 2077', platform:'PC', genre:'Action RPG', status:'Playing', isOwned:true, hours:31, price:2499, store:'Steam', date:'2026-08-01'},
+  {id:'g5', title:'Hollow Knight', platform:'PC', genre:'Metroidvania', status:'Completed', isOwned:true, hours:18, price:349, store:'Steam', date:'2026-04-18'},
+  {id:'g6', title:'Starfield', platform:'Xbox Series X|S', genre:'Sci-Fi RPG', status:'Dropped', isOwned:true, hours:8, price:4999, store:'Microsoft Store', date:'2026-03-22'},
+  {id:'g7', title:'God of War Ragnarök', platform:'PS5', genre:'Action', status:'Backlog', isOwned:true, hours:0, price:2999, store:'PlayStation Store', date:'2026-02-14'}
+];
+
+let billsServices = [
+  {name:'Netflix', category:'OTT', cost:649, cycle:'Monthly', status:'Active', renewalDate:'2026-11-14', remark:''},
+  {name:'Airtel Broadband', category:'Utilities', cost:999, cycle:'Monthly', status:'Active', renewalDate:'2026-11-20', remark:''},
+  {name:'Electricity', category:'Utilities', cost:1450, cycle:'Monthly', status:'Active', renewalDate:'2026-11-16', remark:''},
+  {name:'Jio Mobile', category:'Recharges', cost:299, cycle:'Monthly', status:'Active', renewalDate:'2026-11-25', remark:''},
+  {name:'Prime Video', category:'OTT', cost:299, cycle:'Monthly', status:'Active', renewalDate:'2026-12-02', remark:''}
+];
+
+// Session-only bill log entries derived directly from existing billsServices (no extra fabricated data)
+let billsLog = [];
+
+/* ============================================================
+   STATE & NAV CONFIG (matches full-stack/frontend/src/app/Sidebar.tsx)
+   ============================================================ */
+let activeRoute = 'tracker-dashboard';
+let activeCatalogFilter = 'all';
+let activeMediaTab = 'all';
+let activeGameTab = 'Radar';
+let currentNotifTab = 'All';
+let paymentDueMode = 'auto';
+
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  trend:'<polyline points="3 17 9 11 13 15 21 6"/><polyline points="14 6 21 6 21 13"/>',
+  list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  report:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="8" y2="17"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="16" y1="15" x2="16" y2="17"/>'
+};
+
+const NAV_CONFIG = [
+  { label:'Overview', items:[
+    { name:'Home', route:'home', icon:'home' },
+    { name:'Timeline', route:'timeline', icon:'clock' },
+    { name:'Dashboard', route:'global-dashboard', icon:'grid' },
+    { name:'Analytics', route:'global-analytics', icon:'trend' },
+    { name:'Stats', route:'global-stats', icon:'list' }
+  ]},
+  { label:'Reports', items:[
+    { name:'Summary', route:'reports-summary', icon:'report' },
+    { name:'Reports', route:'reports-detailed', icon:'list' }
+  ]},
+  { label:'Tracker', items:[
+    { name:'Dashboard', route:'tracker-dashboard' },
+    { name:'Analytics', route:'tracker-analytics' },
+    { name:'Stats', route:'tracker-stats' },
+    { name:'Library', route:'tracker-library', flyout:true },
+    { name:'Watch Log', route:'tracker-watchlog' }
+  ]},
+  { label:'Bills', items:[
+    { name:'Dashboard', route:'bills-dashboard' },
+    { name:'Analytics', route:'bills-analytics' },
+    { name:'Stats', route:'bills-stats' },
+    { name:'Services', route:'bills-services' },
+    { name:'Bill Log', route:'bills-log' },
+    { name:'Reminders', route:'bills-reminders' }
+  ]},
+  { label:'Games', items:[
+    { name:'Dashboard', route:'games-dashboard' },
+    { name:'Analytics', route:'games-analytics' },
+    { name:'Stats', route:'games-stats' },
+    { name:'Library', route:'games-library' },
+    { name:'Play Log', route:'games-playlog' },
+    { name:'Purchase Log', route:'games-purchases' },
+    { name:'Reminders', route:'games-reminders' }
+  ]},
+  { label:'Workspaces', items:[
+    { name:'Movies', route:'workspace-movies' },
+    { name:'Games', route:'workspace-games' }
+  ]},
+  { label:'System', items:[
+    { name:'Settings', route:'settings' },
+    { name:'Master Data', route:'master-data' }
+  ]}
+];
+
+function renderSidebar(){
+  const html = NAV_CONFIG.map((sec, idx) => `
+    <div class="nav-group${idx > 0 ? ' divider' : ''}">
+      <div class="nav-label">${sec.label}</div>
+      ${sec.items.map(it => `
+        <div class="nav-row">
+          <button class="nav-item${activeRoute===it.route?' active':''}${it.icon?'':' sub'}" onclick="navigate('${it.route}')">
+            ${it.icon ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[it.icon]}</svg>` : ''}
+            <span>${it.name}</span>
+          </button>
+          ${it.flyout ? `<button class="nav-flyout-trigger" title="Active Catalogs & Universes" onclick="openCatalogFlyout(event)">⊞</button>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  document.getElementById('navContainer').innerHTML = html;
+}
+
+function openCatalogFlyout(e){
+  e.preventDefault(); e.stopPropagation();
+  const flyout = document.getElementById('catalogFlyout');
+  const rect = e.currentTarget.getBoundingClientRect();
+  flyout.style.top = Math.max(16, Math.min(rect.top, window.innerHeight - 280)) + 'px';
+  flyout.style.left = '256px';
+  flyout.innerHTML = `
+    <div class="flyout-header">Active Catalogs</div>
+    <div class="flyout-item ${activeCatalogFilter==='all'?'active':''}" onclick="pickCatalog('all')"><span>📚</span> All Catalogs</div>
+    <div class="flyout-item ${activeCatalogFilter==='hollywood'?'active':''}" onclick="pickCatalog('hollywood')"><span>🎬</span> Hollywood</div>
+    <div class="flyout-item ${activeCatalogFilter==='indian'?'active':''}" onclick="pickCatalog('indian')"><span>🇮🇳</span> Indian Cinema</div>
+    <div class="flyout-item ${activeCatalogFilter==='tv_dramas'?'active':''}" onclick="pickCatalog('tv_dramas')"><span>📺</span> TV Dramas &amp; Shows</div>
+    <div class="flyout-item ${activeCatalogFilter==='anime'?'active':''}" onclick="pickCatalog('anime')"><span>⛩️</span> Anime</div>
+    <div class="flyout-divider"></div>
+    <div class="flyout-item ${activeCatalogFilter==='franchises'?'active':''}" onclick="pickCatalog('franchises')"><span>📂</span> Franchises &amp; Universes</div>
+  `;
+  flyout.classList.toggle('open');
+}
+
+function pickCatalog(cat){
+  activeCatalogFilter = cat;
+  document.getElementById('catalogFlyout').classList.remove('open');
+  navigate(cat === 'franchises' ? 'tracker-franchises' : 'tracker-library');
+}
+
+document.addEventListener('click', (e)=>{
+  const f = document.getElementById('catalogFlyout');
+  if(f && !f.contains(e.target) && !e.target.closest('.nav-flyout-trigger')) f.classList.remove('open');
+  const n = document.getElementById('notifPanel');
+  if(n && !n.contains(e.target) && !e.target.closest('.icon-btn')) n.classList.remove('open');
+  const sd = document.getElementById('searchDropdown');
+  if(sd && !e.target.closest('.search-box')) sd.classList.remove('open');
+});
+
+function setTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeSelect').value = theme;
+  try { localStorage.setItem('lr_preview_theme', theme); } catch {}
+  if(activeRoute === 'settings') renderApp();
+}
+
+function navigate(route){
+  activeRoute = route;
+  renderSidebar();
+  renderApp();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function fmtINR(n){ return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+
+function updateInfoBar(){
+  const owned = gamesData.filter(g=>g.isOwned).length;
+  document.getElementById('infoBarRight').textContent =
+    `${mediaItems.length} titles · ${owned} games · ${billsServices.length} services · ${billsLog.length} logs`;
+}
+
+/* ============================================================
+   GLOBAL SEARCH & NOTIFICATIONS
+   ============================================================ */
+function onGlobalSearch(val){
+  const dd = document.getElementById('searchDropdown');
+  const q = (val || '').trim().toLowerCase();
+  if(!q){ dd.classList.remove('open'); dd.innerHTML = ''; return; }
+  const hits = [];
+  mediaItems.filter(m=>m.title.toLowerCase().includes(q)).slice(0,4).forEach(m=>hits.push({label:m.title, meta:`Media · ${m.format}`, route:'tracker-library'}));
+  gamesData.filter(g=>g.title.toLowerCase().includes(q)).slice(0,4).forEach(g=>hits.push({label:g.title, meta:`Game · ${g.status}`, route:'games-library'}));
+  billsServices.filter(b=>b.name.toLowerCase().includes(q)).slice(0,4).forEach(b=>hits.push({label:b.name, meta:`Bill · ${fmtINR(b.cost)}`, route:'bills-services'}));
+  if(!hits.length){
+    dd.innerHTML = `<div class="search-result" style="color:var(--muted)">No matches for "${val}"</div>`;
+  } else {
+    dd.innerHTML = hits.map(h=>`<div class="search-result" onclick="document.getElementById('searchDropdown').classList.remove('open');navigate('${h.route}')"><strong>${h.label}</strong><span style="color:var(--muted);font-size:11.5px">${h.meta}</span></div>`).join('');
+  }
+  dd.classList.add('open');
+}
+
+function toggleNotifications(e){
+  e.stopPropagation();
+  const p = document.getElementById('notifPanel');
+  p.classList.toggle('open');
+  renderNotifications();
+}
+function setNotifTab(tab, btn){
+  currentNotifTab = tab;
+  document.querySelectorAll('.notif-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNotifications();
+}
+function renderNotifications(){
+  const items = [
+    ...billsServices.slice(0,3).map(b=>({cat:'Bills', icon:'💳', title:`${b.name} renewal`, detail:`${fmtINR(b.cost)} · ${b.cycle} · ${b.renewalDate}`, route:'bills-reminders'})),
+    {cat:'Reminders', icon:'🎮', title:'Backlog check', detail:`${gamesData.filter(g=>g.isOwned&&g.status==='Backlog').length} unplayed games in library`, route:'games-reminders'},
+    {cat:'System', icon:'🧩', title:'Standalone Preview Mode', detail:'UI matched to full-stack · using existing sample data only', route:'settings'}
+  ];
+  const filtered = currentNotifTab === 'All' ? items : items.filter(i=>i.cat === currentNotifTab);
+  document.getElementById('notifList').innerHTML = filtered.length
+    ? filtered.map(i=>`<div class="notif-item" onclick="document.getElementById('notifPanel').classList.remove('open');navigate('${i.route}')"><span style="font-size:15px">${i.icon}</span><div><div style="font-weight:600">${i.title}</div><div style="color:var(--muted);font-size:11.5px">${i.detail}</div></div></div>`).join('')
+    : `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px">No ${currentNotifTab} notifications.</div>`;
+}
+
+/* ============================================================
+   DISPATCHER
+   ============================================================ */
+function renderApp(){
+  const c = document.getElementById('workspaceContent');
+  const a = document.getElementById('topbarActionWrap');
+
+  if(activeRoute.startsWith('bills-')){
+    a.innerHTML = `<button class="btn-primary bills" onclick="openPaymentModal()">+ Log Payment</button>`;
+  } else if(activeRoute.startsWith('games-')){
+    a.innerHTML = `<button class="btn-primary game" onclick="openGameModalSmart()">+ Add Game</button>`;
+  } else {
+    a.innerHTML = `<button class="btn-primary" onclick="openModal('itemModal')">+ Add Title</button>`;
+  }
+
+  switch(activeRoute){
+    case 'home': renderHome(c); break;
+    case 'timeline': renderTimeline(c); break;
+    case 'global-dashboard': renderGlobalDashboard(c); break;
+    case 'global-analytics': renderGlobalAnalytics(c); break;
+    case 'global-stats': renderGlobalStats(c); break;
+    case 'reports-summary': renderReportsSummary(c); break;
+    case 'reports-detailed': renderReportsDetailed(c); break;
+    case 'tracker-dashboard': renderMediaDashboard(c); break;
+    case 'tracker-analytics': renderMediaAnalytics(c); break;
+    case 'tracker-stats': renderMediaStats(c); break;
+    case 'tracker-library': renderMediaCatalog(c); break;
+    case 'tracker-watchlog': renderWatchLog(c); break;
+    case 'tracker-franchises': renderFranchisesHub(c); break;
+    case 'bills-dashboard': renderBillsDashboard(c); break;
+    case 'bills-analytics': renderBillsAnalytics(c); break;
+    case 'bills-stats': renderBillsStats(c); break;
+    case 'bills-services': renderBillsServices(c); break;
+    case 'bills-log': renderBillsLog(c); break;
+    case 'bills-reminders': renderBillsReminders(c); break;
+    case 'games-dashboard': renderGamesDashboard(c); break;
+    case 'games-analytics': renderGamesAnalytics(c); break;
+    case 'games-stats': renderGamesStats(c); break;
+    case 'games-library': renderGamesLibrary(c); break;
+    case 'games-playlog': renderGamesPlayLog(c); break;
+    case 'games-purchases': renderGamesPurchases(c); break;
+    case 'games-reminders': renderGamesReminders(c); break;
+    case 'workspace-movies': renderMoviesWorkspace(c); break;
+    case 'workspace-games': renderGamesWorkspace(c); break;
+    case 'settings': renderSettings(c); break;
+    case 'master-data': renderMasterData(c); break;
+    default: renderHome(c);
+  }
+  updateInfoBar();
+}
+
+/* ============================================================
+   OVERVIEW VIEWS
+   ============================================================ */
+function renderHome(c){
+  const monthlyBills = billsServices.reduce((s,b)=>s+b.cost, 0);
+  const owned = gamesData.filter(g=>g.isOwned);
+  const totalGameSpend = owned.reduce((s,g)=>s+(g.price||0), 0);
+  c.innerHTML = `
+    <div class="page-head">
+      <div><h1>Welcome to Ledger &amp; Reel</h1><p>Unified personal admin for everything you watch, play, and pay for</p></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" onclick="navigate('bills-services')">Manage Bills</button>
+        <button class="btn-primary" onclick="openPaymentModal()">+ Log Payment</button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card" style="cursor:pointer" onclick="navigate('tracker-dashboard')"><div class="kpi-label">Media Library</div><div class="kpi-val">${DB_TOTALS.total}</div><div class="kpi-sub">${DB_TOTALS.watched} watched · ${DB_TOTALS.watching} watching</div></div>
+      <div class="kpi-card" style="cursor:pointer" onclick="navigate('bills-dashboard')"><div class="kpi-label">Monthly Commitments</div><div class="kpi-val mono" style="color:var(--bills-accent)">${fmtINR(monthlyBills)}</div><div class="kpi-sub">${billsServices.length} active services</div></div>
+      <div class="kpi-card" style="cursor:pointer" onclick="navigate('games-dashboard')"><div class="kpi-label">Games Owned</div><div class="kpi-val" style="color:var(--game-accent)">${owned.length}</div><div class="kpi-sub">${fmtINR(totalGameSpend)} total spend</div></div>
+      <div class="kpi-card" style="cursor:pointer" onclick="navigate('games-library')"><div class="kpi-label">Hype Radar</div><div class="kpi-val">${gamesData.filter(g=>!g.isOwned).length}</div><div class="kpi-sub">Unreleased games tracked</div></div>
+    </div>
+    <div class="chart-row equal">
+      <div class="chart-card">
+        <h3>Quick Jump</h3>
+        <p class="sub">Matched to your full-stack sidebar sections</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn-ghost" onclick="navigate('tracker-stats')">🔢 Media Stats Matrix</button>
+          <button class="btn-ghost" onclick="navigate('bills-log')">🧾 Bill Log &amp; Overrides</button>
+          <button class="btn-ghost" onclick="navigate('games-library')">🎮 Games &amp; Radar</button>
+          <button class="btn-ghost" onclick="navigate('reports-summary')">📊 Summary Reports</button>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Upcoming Bills</h3>
+        <p class="sub">From existing sample services</p>
+        <div class="stat-list">
+          ${billsServices.slice(0,4).map(b=>`<div class="stat-row"><span><strong>${b.name}</strong> <span style="color:var(--muted);font-size:11.5px">· ${b.renewalDate}</span></span><span class="v" style="color:var(--bills-accent)">${fmtINR(b.cost)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTimeline(c){
+  const events = [
+    ...gamesData.filter(g=>g.isOwned).map(g=>({date:g.date, text:`Purchased ${g.title} (${fmtINR(g.price)})`, dot:'var(--game-accent)'})),
+    ...billsServices.map(b=>({date:b.renewalDate, text:`Upcoming renewal: ${b.name} (${fmtINR(b.cost)})`, dot:'var(--bills-accent)'}))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  c.innerHTML = `
+    <div class="page-head"><div><h1>Timeline</h1><p>Unified activity feed across media, games, and bills</p></div></div>
+    <div class="chart-card">
+      ${events.map(ev=>`<div class="timeline-item"><span class="timeline-dot" style="background:${ev.dot}"></span><span style="flex:1">${ev.text}</span><span class="mono" style="font-size:12px;color:var(--muted)">${ev.date}</span></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderGlobalDashboard(c){
+  const monthlyBills = billsServices.reduce((s,b)=>s+b.cost, 0);
+  const totalGameSpend = gamesData.filter(g=>g.isOwned).reduce((s,g)=>s+(g.price||0), 0);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>Global Dashboard</h1><p>Cross-module snapshot across Tracker, Bills, and Games</p></div></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Annualized Bills</div><div class="kpi-val mono" style="color:var(--bills-accent)">${fmtINR(monthlyBills*12)}</div><div class="kpi-sub">${fmtINR(monthlyBills)}/mo run rate</div></div>
+      <div class="kpi-card"><div class="kpi-label">Gaming Spend</div><div class="kpi-val mono" style="color:var(--game-accent)">${fmtINR(totalGameSpend)}</div><div class="kpi-sub">2026 purchases</div></div>
+      <div class="kpi-card"><div class="kpi-label">Completed Titles</div><div class="kpi-val" style="color:var(--success)">${DB_TOTALS.watched}</div><div class="kpi-sub">${DB_TOTALS.rewatches} rewatches</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Backlog</div><div class="kpi-val" style="color:var(--warn)">${DB_TOTALS.backlog}</div><div class="kpi-sub">Movies &amp; series pending</div></div>
+    </div>
+    <div class="chart-row equal">
+      <div class="chart-card">
+        <h3>Entertainment Spend Mix</h3>
+        <p class="sub">Annualized Bills vs Gaming Purchases</p>
+        <div class="bars">
+          <div class="bar-col"><span class="bar-val mono">${fmtINR(monthlyBills*12)}</span><div class="bar" style="height:118px;background:var(--bills-accent)"></div><span class="bar-label">Bills (12m)</span></div>
+          <div class="bar-col"><span class="bar-val mono">${fmtINR(totalGameSpend)}</span><div class="bar" style="height:${Math.round((totalGameSpend/(monthlyBills*12))*118)}px;background:var(--game-accent)"></div><span class="bar-label">Games</span></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Module Health</h3>
+        <div class="stat-list">
+          <div class="stat-row"><span>Tracker completion rate</span><span class="v">${Math.round((DB_TOTALS.watched/DB_TOTALS.total)*100)}%</span></div>
+          <div class="stat-row"><span>Bills services tracked</span><span class="v">${billsServices.length}</span></div>
+          <div class="stat-row"><span>Games owned / radar</span><span class="v">${gamesData.filter(g=>g.isOwned).length} / ${gamesData.filter(g=>!g.isOwned).length}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderGlobalAnalytics(c){ renderMediaAnalytics(c); }
+function renderGlobalStats(c){ renderMediaStats(c); }
+
+/* ============================================================
+   REPORTS VIEWS
+   ============================================================ */
+function renderReportsSummary(c){
+  const monthlyBills = billsServices.reduce((s,b)=>s+b.cost, 0);
+  const owned = gamesData.filter(g=>g.isOwned);
+  const totalGameSpend = owned.reduce((s,g)=>s+(g.price||0), 0);
+  c.innerHTML = `
+    <div class="page-head">
+      <div><h1>Executive Summary</h1><p>High-level summary matching full-stack Reports → Summary</p></div>
+      <button class="btn-ghost" onclick="window.print()">🖨️ Print</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Media</div><div class="kpi-val">${DB_TOTALS.total}</div><div class="kpi-sub">${DB_TOTALS.watched} completed</div></div>
+      <div class="kpi-card"><div class="kpi-label">Recurring Bills / Yr</div><div class="kpi-val mono">${fmtINR(monthlyBills*12)}</div><div class="kpi-sub">${fmtINR(monthlyBills)}/mo</div></div>
+      <div class="kpi-card"><div class="kpi-label">Game Purchases</div><div class="kpi-val mono">${fmtINR(totalGameSpend)}</div><div class="kpi-sub">${owned.length} owned titles</div></div>
+      <div class="kpi-card"><div class="kpi-label">Combined Annual</div><div class="kpi-val mono" style="color:var(--accent)">${fmtINR(monthlyBills*12+totalGameSpend)}</div><div class="kpi-sub">Bills + Games</div></div>
+    </div>
+  `;
+}
+
+function renderReportsDetailed(c){
+  c.innerHTML = `
+    <div class="page-head"><div><h1>Detailed Reports</h1><p>Cross-module breakdown table</p></div></div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Module</th><th>Items</th><th>Completed / Active</th><th>Annualized Cost</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tracker (Media)</strong></td><td class="mono">${DB_TOTALS.total}</td><td>${DB_TOTALS.watched} watched</td><td class="mono">–</td></tr>
+          <tr><td><strong>Bills &amp; Subscriptions</strong></td><td class="mono">${billsServices.length}</td><td>${billsServices.filter(b=>b.status==='Active').length} active</td><td class="mono">${fmtINR(billsServices.reduce((s,b)=>s+b.cost,0)*12)}</td></tr>
+          <tr><td><strong>Games</strong></td><td class="mono">${gamesData.filter(g=>g.isOwned).length}</td><td>${gamesData.filter(g=>g.status==='Completed').length} completed</td><td class="mono">${fmtINR(gamesData.filter(g=>g.isOwned).reduce((s,g)=>s+(g.price||0),0))}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ============================================================
+   TRACKER VIEWS (existing data & matrices preserved)
+   ============================================================ */
+function renderMediaDashboard(c){
+  c.innerHTML = `
+    <div class="page-head">
+      <div><h1>🎬 Media Cockpit Dashboard</h1><p>Active binging, rewatch radar &amp; duplicate verification</p></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Master Library</div><div class="kpi-val">${DB_TOTALS.total}</div><div class="kpi-sub">Total intake</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Backlog</div><div class="kpi-val" style="color:var(--warn)">${DB_TOTALS.backlog}</div><div class="kpi-sub">Pending watchlist</div></div>
+      <div class="kpi-card"><div class="kpi-label">In Progress</div><div class="kpi-val" style="color:var(--accent)">${DB_TOTALS.watching}</div><div class="kpi-sub">Active series</div></div>
+      <div class="kpi-card"><div class="kpi-label">Completed &amp; Rewatches</div><div class="kpi-val" style="color:var(--success)">${DB_TOTALS.watched} <span style="font-size:13px;color:var(--warn)">(${DB_TOTALS.rewatches} Rew)</span></div><div class="kpi-sub">Verified history</div></div>
+    </div>
+    <div class="insights-banner" style="border-left-color:var(--warn);">
+      <div class="insights-header" style="color:var(--warn)">⚡ Operational Cockpit Alerts</div>
+      <div class="insight-item"><span>•</span><span><strong>Active Streak:</strong> 84-day continuous run! Log today's progress on <strong>One Piece</strong> to keep it burning.</span></div>
+      <div class="insight-item"><span>•</span><span><strong>Backlog Growth Notice:</strong> Watchlist sits at <strong>76 titles</strong> (~5 months of watch time at 23.6d avg pace).</span></div>
+      <div class="insight-item"><span>•</span><span><strong>Rewatch Habit:</strong> 17.3% of logged viewings are repeated watches. Top favorite: <strong>RRR (3x)</strong>.</span></div>
+    </div>
+    <div class="chart-row equal">
+      <div class="chart-card">
+        <h3>▶️ Continue Watching</h3>
+        <p class="sub">Active series and episode progress stepper</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="sub-surface">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>One Piece (Anime)</strong><span class="mono" style="color:var(--muted);font-size:12px">1,100 / 1,120 ep</span></div>
+            <div class="progress-track" style="margin-bottom:8px"><div class="progress-bar" style="width:98%"></div></div>
+            <div style="text-align:right"><button class="mini-btn" onclick="alert('Logged +1 episode on One Piece (1,101 / 1,120)!')">+1 Episode</button></div>
+          </div>
+          <div class="sub-surface">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>Salaar (Tollywood)</strong><span class="mono" style="color:var(--muted);font-size:12px">Mid-playback</span></div>
+            <div class="progress-track" style="margin-bottom:8px"><div class="progress-bar" style="width:45%;background:var(--warn)"></div></div>
+            <div style="text-align:right"><button class="mini-btn" onclick="alert('Marked Salaar as Completed!')">Mark Watched</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>⚡ Smart Quick Add &amp; Rewatch Scanner</h3>
+        <p class="sub">Scans catalog live to prevent accidental duplicate entries</p>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="cockpitSearch" placeholder="Type title (e.g. RRR, Kaithi)..." class="f-select" style="flex:1" oninput="scanCockpitTitle(this.value)">
+          <button class="btn-primary" onclick="quickAddCockpit()">Verify</button>
+        </div>
+        <div id="cockpitScanResult" class="sub-surface" style="font-size:12.5px;color:var(--muted)">Ready: Type any title to instantly scan your watched database.</div>
+      </div>
+    </div>
+  `;
+}
+
+function scanCockpitTitle(val){
+  const res = document.getElementById('cockpitScanResult');
+  const q = val.trim().toLowerCase();
+  if(!q){ res.innerHTML = 'Ready: Type any title to instantly scan your watched database.'; res.style.borderColor='var(--border)'; return; }
+  const match = mediaItems.find(i=>i.title.toLowerCase().includes(q));
+  if(match && match.status==='watched'){
+    res.innerHTML = `⚠️ <strong style="color:var(--warn)">ALREADY WATCHED:</strong> "${match.title}" (Seen ${match.rewatches||1}x). Log as Rewatch instead!`;
+    res.style.borderColor = 'var(--warn)';
+  } else if(match){
+    res.innerHTML = `ℹ️ <strong>EXISTS:</strong> "${match.title}" is in <strong>${match.status.toUpperCase()}</strong>.`;
+    res.style.borderColor = 'var(--accent)';
+  } else {
+    res.innerHTML = `✅ <strong style="color:var(--success)">NEW TITLE:</strong> "${val}" not in library. Safe to add.`;
+    res.style.borderColor = 'var(--success)';
+  }
+}
+function quickAddCockpit(){ const el=document.getElementById('cockpitSearch'); if(!el.value.trim())return; alert(`Verified "${el.value.trim()}"!`); el.value=''; scanCockpitTitle(''); }
+
+function renderMediaAnalytics(c){
+  c.innerHTML = `
+    <div class="page-head"><div><h1>📈 Viewing Velocity &amp; Streak Analytics</h1><p>Watching streak heatmap, completion days, and Indian regional distribution</p></div></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Fastest Finish</div><div class="kpi-val">6 days</div><div class="kpi-sub">Mini-series binged</div></div>
+      <div class="kpi-card"><div class="kpi-label">Slowest Finish</div><div class="kpi-val">45 days</div><div class="kpi-sub">Spaced-out drama</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Completion</div><div class="kpi-val">23.6 days</div><div class="kpi-sub">Per completed title</div></div>
+      <div class="kpi-card"><div class="kpi-label">Rewatch Index</div><div class="kpi-val" style="color:var(--warn)">17.3%</div><div class="kpi-sub">14 repeat viewings</div></div>
+    </div>
+    <div class="chart-card" style="margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div><h3>🔥 Watching Streak Heatmap (2026)</h3><p class="sub" style="margin:0">Longest streak: 84 days · Current active streak: 84 days</p></div>
+        <span class="badge success">Active Today: One Piece</span>
+      </div>
+      <div style="display:flex;gap:4px;overflow-x:auto;padding:12px 0 4px">
+        ${Array.from({length:40}).map((_,i)=>`<div style="display:flex;flex-direction:column;gap:4px">${Array.from({length:7}).map((_,j)=>{const active=(i*7+j)%3!==0;const bg=active?(i%2===0?'var(--accent)':'var(--success)'):'var(--surface)';return `<div style="width:11px;height:11px;border-radius:2px;background:${bg};border:1px solid var(--border)"></div>`;}).join('')}</div>`).join('')}
+      </div>
+    </div>
+    <div class="chart-row equal">
+      <div class="chart-card">
+        <h3>🇮🇳 Indian Industry Deep Dive</h3><p class="sub">Distribution across ${DB_TOTALS.indianMovies} Indian movies</p>
+        <div class="bars">
+          <div class="bar-col"><span class="bar-val mono">${DB_TOTALS.tollywood}</span><div class="bar" style="height:120px;background:var(--accent)"></div><span class="bar-label">Tollywood</span></div>
+          <div class="bar-col"><span class="bar-val mono">${DB_TOTALS.bollywood}</span><div class="bar" style="height:44px;background:var(--success)"></div><span class="bar-label">Bollywood</span></div>
+          <div class="bar-col"><span class="bar-val mono">${DB_TOTALS.kollywood}</span><div class="bar" style="height:22px;background:var(--warn)"></div><span class="bar-label">Kollywood</span></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>📂 Cinematic Universe Timelines</h3><p class="sub">Franchise story order completion</p>
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:6px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>Lokesh Cinematic Universe (LCU)</span><span class="mono">3/4 (75%)</span></div><div class="progress-track"><div class="progress-bar" style="width:75%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>Marvel Cinematic Universe (MCU)</span><span class="mono">28/34 (82%)</span></div><div class="progress-track"><div class="progress-bar" style="width:82%;background:var(--success)"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>Demon Slayer Saga</span><span class="mono">4/5 (80%)</span></div><div class="progress-track"><div class="progress-bar" style="width:80%;background:var(--warn)"></div></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMediaStats(c){
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🔢 Media Stats Matrix</h1><p>Accounting cycle (2026 – 2030) · Master Intake, Languages &amp; Completed Viewing History</p></div></div>
+    <div class="table-card">
+      <div class="stats-table-header"><h3>📑 Box 1: Master Library Intake</h3><span class="badge neutral">2026 – 2030</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Format &amp; Catalog</th><th style="text-align:right">2026</th><th style="text-align:right">2027</th><th style="text-align:right">2028</th><th style="text-align:right">2029</th><th style="text-align:right">2030</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>
+          <tr class="total-row"><td>TOTAL ADDED</td><td class="mono" style="text-align:right">${DB_TOTALS.total}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right;color:var(--accent)">${DB_TOTALS.total}</td></tr>
+          <tr><td>🇮🇳 Indian Movies</td><td class="mono" style="text-align:right">${DB_TOTALS.indianMovies}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.indianMovies}</td></tr>
+          <tr class="nested-subrow"><td>↳ Tollywood (Telugu)</td><td class="mono" style="text-align:right">${DB_TOTALS.tollywood}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.tollywood}</td></tr>
+          <tr class="nested-subrow"><td>↳ Bollywood (Hindi)</td><td class="mono" style="text-align:right">${DB_TOTALS.bollywood}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.bollywood}</td></tr>
+          <tr class="nested-subrow"><td>↳ Kollywood (Tamil)</td><td class="mono" style="text-align:right">${DB_TOTALS.kollywood}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.kollywood}</td></tr>
+          <tr><td>🇮🇳 Indian Series</td><td class="mono" style="text-align:right">${DB_TOTALS.indianSeries}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.indianSeries}</td></tr>
+          <tr><td>🎬 Hollywood Movies / Series</td><td class="mono" style="text-align:right">${DB_TOTALS.hollywoodMovies + DB_TOTALS.hollywoodSeries}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.hollywoodMovies + DB_TOTALS.hollywoodSeries}</td></tr>
+          <tr><td>⛩️ Anime Movies / Series</td><td class="mono" style="text-align:right">${DB_TOTALS.animeMovies + DB_TOTALS.animeSeries}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.animeMovies + DB_TOTALS.animeSeries}</td></tr>
+          <tr><td>📺 TV Dramas</td><td class="mono" style="text-align:right">${DB_TOTALS.tvDramas}</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td style="text-align:right">-</td><td class="mono" style="text-align:right">${DB_TOTALS.tvDramas}</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="table-card">
+      <div class="stats-table-header"><h3>🌐 Box 2: Language Distribution Matrix</h3><span class="badge neutral">Multilingual</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Language</th><th style="text-align:right">2026</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>
+          <tr><td>Telugu</td><td class="mono" style="text-align:right">${DB_TOTALS.telugu}</td><td class="mono" style="text-align:right">${DB_TOTALS.telugu}</td></tr>
+          <tr><td>Hindi</td><td class="mono" style="text-align:right">${DB_TOTALS.hindi}</td><td class="mono" style="text-align:right">${DB_TOTALS.hindi}</td></tr>
+          <tr><td>Tamil</td><td class="mono" style="text-align:right">${DB_TOTALS.tamil}</td><td class="mono" style="text-align:right">${DB_TOTALS.tamil}</td></tr>
+          <tr><td>English</td><td class="mono" style="text-align:right">${DB_TOTALS.english}</td><td class="mono" style="text-align:right">${DB_TOTALS.english}</td></tr>
+          <tr><td>Japanese</td><td class="mono" style="text-align:right">${DB_TOTALS.japanese}</td><td class="mono" style="text-align:right">${DB_TOTALS.japanese}</td></tr>
+          <tr><td>Korean / Spanish / Other</td><td class="mono" style="text-align:right">${DB_TOTALS.koreanOther}</td><td class="mono" style="text-align:right">${DB_TOTALS.koreanOther}</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="table-card">
+      <div class="stats-table-header"><h3>✅ Box 3: Watched Log</h3><span class="badge success">${DB_TOTALS.watched} Finished · ${DB_TOTALS.rewatches} Rewatches</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Completed Category</th><th style="text-align:right">2026</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>
+          <tr class="total-row"><td>TOTAL COMPLETED</td><td class="mono" style="text-align:right">${DB_TOTALS.watched}</td><td class="mono" style="text-align:right;color:var(--success)">${DB_TOTALS.watched}</td></tr>
+          <tr><td>Indian Movies / Series</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedIndianMovies} / ${DB_TOTALS.watchedIndianSeries}</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedIndianMovies + DB_TOTALS.watchedIndianSeries}</td></tr>
+          <tr><td>Hollywood Movies / Series</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedHollywoodMovies} / ${DB_TOTALS.watchedHollywoodSeries}</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedHollywoodMovies + DB_TOTALS.watchedHollywoodSeries}</td></tr>
+          <tr><td>Anime Movies / Series</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedAnimeMovies} / ${DB_TOTALS.watchedAnimeSeries}</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedAnimeMovies + DB_TOTALS.watchedAnimeSeries}</td></tr>
+          <tr><td>TV Dramas</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedTvDramas}</td><td class="mono" style="text-align:right">${DB_TOTALS.watchedTvDramas}</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  `;
+}
+
+function renderMediaCatalog(c){
+  const byCat = activeCatalogFilter==='all' ? mediaItems : mediaItems.filter(m=>m.catalog===activeCatalogFilter);
+  const shown = activeMediaTab==='all' ? byCat : byCat.filter(m=>m.status===activeMediaTab);
+  c.innerHTML = `
+    <div class="page-head">
+      <div><h1>📁 Media Library</h1><p>Catalog: <strong>${activeCatalogFilter.toUpperCase()}</strong> · Click ⊞ beside Library in the sidebar to switch catalogs</p></div>
+      <button class="btn-primary" onclick="openModal('itemModal')">+ Add Title</button>
+    </div>
+    <div class="status-tabs">
+      ${[['all','All'],['watchlist','Watchlist'],['watching','Watching'],['watched','Completed']].map(([k,l])=>`<button class="status-tab ${activeMediaTab===k?'active':''}" onclick="activeMediaTab='${k}';renderApp()">${l} <span class="tab-badge">${k==='all'?byCat.length:byCat.filter(m=>m.status===k).length}</span></button>`).join('')}
+    </div>
+    <div class="table-card"><div class="table-scroll"><table>
+      <thead><tr><th>Title</th><th>Industry</th><th>Language</th><th>Format</th><th>Status</th><th>Rewatches</th></tr></thead>
+      <tbody>
+        ${shown.map(m=>`<tr><td><strong>${m.title}</strong></td><td>${m.industry}</td><td>${m.language}</td><td><span class="badge neutral">${m.format}</span></td><td><span class="badge ${m.status==='watched'?'success':m.status==='watching'?'warn':'neutral'}">${m.status}</span></td><td class="mono">${m.rewatches||0}×</td></tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No titles match this filter.</td></tr>`}
+      </tbody>
+    </table></div></div>
+  `;
+}
+
+function renderWatchLog(c){
+  const watched = mediaItems.filter(m=>m.status==='watched');
+  c.innerHTML = `
+    <div class="page-head"><div><h1>✅ Watch Log</h1><p>Completed titles &amp; rewatch counts</p></div></div>
+    <div class="table-card"><table>
+      <thead><tr><th>Title</th><th>Catalog</th><th>Language</th><th>Format</th><th>Rewatches</th></tr></thead>
+      <tbody>${watched.map(m=>`<tr><td><strong>${m.title}</strong></td><td>${m.catalog}</td><td>${m.language}</td><td>${m.format}</td><td class="mono">${m.rewatches||0}×</td></tr>`).join('')}</tbody>
+    </table></div>
+  `;
+}
+
+function renderFranchisesHub(c){
+  c.innerHTML = `
+    <div class="page-head"><div><h1>📂 Cinematic Universes &amp; Sagas</h1><p>LCU, MCU, and Demon Slayer chronological timelines</p></div></div>
+    <div class="franchise-grid">
+      <div class="franchise-card"><div class="fc-title">Lokesh Cinematic Universe (LCU)<span class="badge neutral">INDIAN</span></div><div class="fc-sub">Kaithi → Vikram → Leo</div><div class="progress-track" style="margin-bottom:8px"><div class="progress-bar" style="width:75%"></div></div><div style="font-size:12px;color:var(--muted)">3 of 4 titles completed (75%)</div></div>
+      <div class="franchise-card"><div class="fc-title">Marvel Cinematic Universe (MCU)<span class="badge neutral">HOLLYWOOD</span></div><div class="fc-sub">Infinity Saga &amp; Multiverse</div><div class="progress-track" style="margin-bottom:8px"><div class="progress-bar" style="width:82%"></div></div><div style="font-size:12px;color:var(--muted)">28 of 34 titles completed (82%)</div></div>
+      <div class="franchise-card"><div class="fc-title">Demon Slayer Saga<span class="badge neutral">ANIME</span></div><div class="fc-sub">Tanjiro Arc → Entertainment District</div><div class="progress-track" style="margin-bottom:8px"><div class="progress-bar" style="width:80%"></div></div><div style="font-size:12px;color:var(--muted)">4 of 5 arcs completed (80%)</div></div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   BILLS VIEWS (matched to full-stack Bills module)
+   ============================================================ */
+function renderBillsDashboard(c){
+  const monthlyTotal = billsServices.reduce((s,b)=>s+b.cost, 0);
+  const byCat = {};
+  billsServices.forEach(b=>{ byCat[b.category]=(byCat[b.category]||0)+b.cost; });
+  const maxCat = Math.max(...Object.values(byCat), 1);
+  c.innerHTML = `
+    <div class="preview-banner"><span>Standalone HTML Preview — Changes made in Bills modals update this preview session only (no database needed).</span><button class="mini-btn" onclick="openServiceModal()">+ Add Service</button></div>
+    <div class="page-head">
+      <div><h1>💳 Bills Dashboard</h1><p>Recurring commitments, category share, and upcoming renewals</p></div>
+      <button class="btn-primary bills" onclick="openPaymentModal()">+ Log Payment</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Monthly Run Rate</div><div class="kpi-val mono" style="color:var(--bills-accent)">${fmtINR(monthlyTotal)}</div><div class="kpi-sub">${billsServices.length} services</div></div>
+      <div class="kpi-card"><div class="kpi-label">Annual Projection</div><div class="kpi-val mono">${fmtINR(monthlyTotal*12)}</div><div class="kpi-sub">12-month estimate</div></div>
+      <div class="kpi-card"><div class="kpi-label">Session Logs</div><div class="kpi-val">${billsLog.length}</div><div class="kpi-sub">Payments logged this session</div></div>
+      <div class="kpi-card"><div class="kpi-label">Next Renewal</div><div class="kpi-val" style="font-size:18px">${billsServices[0]?.renewalDate || '–'}</div><div class="kpi-sub">${billsServices[0]?.name || ''}</div></div>
+    </div>
+    <div class="chart-row equal">
+      <div class="chart-card">
+        <h3>Spend by Category</h3><p class="sub">Monthly commitment breakdown</p>
+        <div class="bars">${Object.entries(byCat).map(([k,v])=>`<div class="bar-col"><span class="bar-val mono">${fmtINR(v)}</span><div class="bar" style="height:${Math.max(16,Math.round((v/maxCat)*120))}px;background:var(--bills-accent)"></div><span class="bar-label">${k}</span></div>`).join('')}</div>
+      </div>
+      <div class="chart-card">
+        <h3>Upcoming Renewals</h3><p class="sub">Click any row to log a payment</p>
+        <div class="stat-list">
+          ${billsServices.map(b=>`<div class="stat-row" style="cursor:pointer" onclick="openPaymentModal('${b.name}')"><span><strong>${b.name}</strong> <span style="font-size:11.5px;color:var(--muted)">· ${b.renewalDate}</span></span><span class="v" style="color:var(--bills-accent)">${fmtINR(b.cost)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBillsAnalytics(c){
+  const monthlyTotal = billsServices.reduce((s,b)=>s+b.cost, 0);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>📈 Bills Analytics</h1><p>Cost projections &amp; category shares</p></div></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Avg Service Cost</div><div class="kpi-val mono">${fmtINR(Math.round(monthlyTotal/Math.max(1,billsServices.length)))}</div><div class="kpi-sub">Per active service</div></div>
+      <div class="kpi-card"><div class="kpi-label">OTT Services</div><div class="kpi-val">${billsServices.filter(b=>b.category==='OTT').length}</div><div class="kpi-sub">Streaming platforms</div></div>
+      <div class="kpi-card"><div class="kpi-label">Utilities</div><div class="kpi-val">${billsServices.filter(b=>b.category==='Utilities').length}</div><div class="kpi-sub">Broadband &amp; power</div></div>
+      <div class="kpi-card"><div class="kpi-label">Recharges</div><div class="kpi-val">${billsServices.filter(b=>b.category==='Recharges').length}</div><div class="kpi-sub">Mobile / DTH plans</div></div>
+    </div>
+    <div class="chart-card"><h3>Projected Annual Spend (2026 – 2030)</h3><p class="sub">Flat projection from current active services</p>
+      <div class="bars">${['2026','2027','2028','2029','2030'].map(y=>`<div class="bar-col"><span class="bar-val mono">${fmtINR(monthlyTotal*12)}</span><div class="bar" style="height:105px;background:var(--bills-accent)"></div><span class="bar-label">${y}</span></div>`).join('')}</div>
+    </div>
+  `;
+}
+
+function renderBillsStats(c){
+  const monthlyTotal = billsServices.reduce((s,b)=>s+b.cost, 0);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🔢 5-Year Spend Matrix</h1><p>2026 – 2030 recurring commitment comparison</p></div></div>
+    <div class="table-card"><div class="table-scroll"><table>
+      <thead><tr><th>Service</th><th>Category</th><th>Cycle</th><th style="text-align:right">Rate</th><th style="text-align:right">Annual Est.</th></tr></thead>
+      <tbody>
+        ${billsServices.map(b=>{const mult=b.cycle==='Yearly'?1:b.cycle==='Quarterly'?4:b.cycle==='180 Days'?2:12;return `<tr><td><strong>${b.name}</strong></td><td><span class="badge neutral">${b.category}</span></td><td>${b.cycle}</td><td class="mono" style="text-align:right">${fmtINR(b.cost)}</td><td class="mono" style="text-align:right;font-weight:700;color:var(--bills-accent)">${fmtINR(b.cost*mult)}</td></tr>`;}).join('')}
+        <tr class="total-row"><td colspan="4">TOTAL ANNUALIZED (est.)</td><td class="mono" style="text-align:right;color:var(--bills-accent)">${fmtINR(monthlyTotal*12)}</td></tr>
+      </tbody>
+    </table></div></div>
+  `;
+}
+
+function renderBillsServices(c){
+  const monthlyTotal = billsServices.reduce((s,b)=>s+b.cost, 0);
+  c.innerHTML = `
+    <div class="page-head">
+      <div><h1>💳 Services</h1><p>Recurring OTT plans, add-ons (Prime Ad-Free, Anime Times), utilities &amp; recharges</p></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge success" style="padding:6px 12px">Monthly: ${fmtINR(monthlyTotal)}</span>
+        <button class="btn-primary bills" onclick="openServiceModal()">+ Add Service</button>
+      </div>
+    </div>
+    <div class="table-card"><div class="table-scroll"><table>
+      <thead><tr><th>Service</th><th>Category</th><th>Status</th><th>Billing Cycle</th><th>Next Renewal</th><th>Cost</th><th>Action</th></tr></thead>
+      <tbody>
+        ${billsServices.map(b=>`
+          <tr>
+            <td><strong>${b.name}</strong>${b.remark?`<div style="font-size:11.5px;color:var(--muted)">${b.remark}</div>`:''}</td>
+            <td><span class="badge neutral">${b.category}</span></td>
+            <td><span class="badge ${b.status==='Paused'?'warn':'success'}">${b.status||'Active'}</span></td>
+            <td>${b.cycle}</td>
+            <td class="mono">${b.renewalDate}</td>
+            <td class="mono" style="font-weight:700;color:var(--bills-accent)">${fmtINR(b.cost)}</td>
+            <td><button class="mini-btn" onclick="openPaymentModal('${b.name}')">+ Log</button></td>
+          </tr>`).join('')}
+      </tbody>
+    </table></div></div>
+  `;
+}
+
+function renderBillsLog(c){
+  const total = billsLog.reduce((s,l)=>s+(l.amount||0), 0);
+  c.innerHTML = `
+    <div class="page-head">
+      <div><h1>🧾 Bill Log</h1><p>One row per payment · Supports Auto/Manual due dates, Custom Days &amp; Remarks</p></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge neutral" style="padding:6px 12px">Logged Total: ${fmtINR(total)}</span>
+        <button class="btn-primary bills" onclick="openPaymentModal()">+ Log Payment</button>
+      </div>
+    </div>
+    <div class="table-card"><div class="table-scroll"><table>
+      <thead><tr><th>Service</th><th>Amount</th><th>Method</th><th>Status</th><th>Payment Date</th><th>Next Renewal</th><th>Remark</th></tr></thead>
+      <tbody>
+        ${billsLog.length ? billsLog.map(l=>`
+          <tr>
+            <td><strong>${l.service}</strong></td>
+            <td class="mono" style="font-weight:700">${fmtINR(l.amount)}</td>
+            <td><span class="badge neutral">${l.method}</span></td>
+            <td><span class="badge ${l.status==='Paid'?'success':l.status==='Paused'?'warn':'danger'}">${l.status}</span></td>
+            <td class="mono">${l.date}</td>
+            <td class="mono" style="color:var(--accent);font-weight:600">${l.nextRenewal||'–'}</td>
+            <td style="font-size:12px;color:var(--muted)">${l.remark||'–'}</td>
+          </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:34px">No payments logged in this preview session yet. Click <strong>+ Log Payment</strong> to test Auto/Manual due dates, Custom Days &amp; Remarks!</td></tr>`}
+      </tbody>
+    </table></div></div>
+  `;
+}
+
+function renderBillsReminders(c){
+  const today = new Date().toISOString().slice(0,10);
+  const sorted = billsServices.slice().sort((a,b)=>(a.renewalDate||'').localeCompare(b.renewalDate||''));
+  c.innerHTML = `
+    <div class="page-head"><div><h1>⏰ Bill Reminders</h1><p>Upcoming renewals sorted by due date</p></div></div>
+    <div class="table-card"><table>
+      <thead><tr><th>Service</th><th>Category</th><th>Due Date</th><th>Days From Today</th><th>Amount</th><th>Action</th></tr></thead>
+      <tbody>
+        ${sorted.map(b=>{
+          const days = Math.round((new Date(b.renewalDate+'T00:00:00') - new Date(today+'T00:00:00'))/86400000);
+          const lbl = days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`;
+          return `<tr><td><strong>${b.name}</strong></td><td>${b.category}</td><td class="mono">${b.renewalDate}</td><td><span class="badge ${days<0?'danger':days<=7?'warn':'success'}">${lbl}</span></td><td class="mono">${fmtINR(b.cost)}</td><td><button class="mini-btn" onclick="openPaymentModal('${b.name}')">Log Payment</button></td></tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>
+  `;
+}
+
+/* ============================================================
+   GAMES VIEWS (existing data & Radar preserved)
+   ============================================================ */
+function renderGamesDashboard(c){
+  const owned=gamesData.filter(g=>g.isOwned), playing=owned.filter(g=>g.status==='Playing'), backlog=owned.filter(g=>g.status==='Backlog');
+  const totalSpend=owned.reduce((s,g)=>s+(g.price||0),0), totalHours=owned.reduce((s,g)=>s+g.hours,0);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🎮 Gaming Cockpit Dashboard</h1><p>Budget cap, active playthroughs &amp; teaser radar</p></div></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">2026 Quota</div><div class="kpi-val" style="color:var(--game-accent)">4 of 5</div><div class="kpi-sub">1 purchase headroom</div></div>
+      <div class="kpi-card"><div class="kpi-label">Playing</div><div class="kpi-val">${playing.length}</div><div class="kpi-sub">${playing.map(p=>p.title).join(', ')}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Unplayed Backlog</div><div class="kpi-val" style="color:var(--warn)">${backlog.length}</div><div class="kpi-sub">${fmtINR(backlog.reduce((s,g)=>s+(g.price||0),0))} tied up</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Outlay</div><div class="kpi-val mono">${fmtINR(totalSpend)}</div><div class="kpi-sub">${totalHours} hrs logged</div></div>
+    </div>
+    <div class="chart-row equal">
+      <div class="chart-card"><h3>▶️ Currently Playing</h3><p class="sub">Quick hour stepper</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${playing.map(g=>`<div class="sub-surface"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>${g.title} (${g.platform})</strong><span class="mono" style="color:var(--game-accent);font-weight:700">${g.hours} hrs</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge neutral">${fmtINR(Math.round(g.price/Math.max(1,g.hours)))}/hr</span><div style="display:flex;gap:6px"><button class="mini-btn" onclick="addPlayHours('${g.id}',2)">+2h</button><button class="mini-btn" onclick="addPlayHours('${g.id}',5)">+5h</button></div></div></div>`).join('')}
+        </div>
+      </div>
+      <div class="chart-card"><h3>⏱️ Playtime Titans</h3><p class="sub">Hours logged per game</p>
+        <div class="bars">${owned.slice(0,4).map(g=>`<div class="bar-col"><span class="bar-val mono">${g.hours}h</span><div class="bar" style="height:${Math.max(12,Math.round(g.hours*1.8))}px;background:var(--game-accent)"></div><span class="bar-label">${g.title}</span></div>`).join('')}</div>
+      </div>
+    </div>
+  `;
+}
+function addPlayHours(id,h){ const g=gamesData.find(x=>x.id===id); if(g){ g.hours+=h; renderApp(); } }
+
+function renderGamesLibrary(c){
+  const owned=gamesData.filter(g=>g.isOwned), radar=gamesData.filter(g=>!g.isOwned);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🎮 Games Collection &amp; Hype Radar</h1><p>Separates unreleased teasers from your owned backlog</p></div><button class="btn-primary game" onclick="openGameModalSmart()">+ Add Game / Radar</button></div>
+    <div class="status-tabs">
+      <button class="status-tab game ${activeGameTab==='Radar'?'active':''}" onclick="activeGameTab='Radar';renderApp()">🎯 Radar <span class="tab-badge">${radar.length}</span></button>
+      ${['Backlog','Playing','Completed','Dropped'].map(st=>`<button class="status-tab game ${activeGameTab===st?'active':''}" onclick="activeGameTab='${st}';renderApp()">${st} <span class="tab-badge">${owned.filter(g=>g.status===st).length}</span></button>`).join('')}
+    </div>
+    ${activeGameTab==='Radar' ? `
+      <div class="table-card"><div class="table-scroll"><table>
+        <thead><tr><th>Game</th><th>Discovered</th><th>Platform</th><th>Reveal</th><th>Window</th><th>Target</th><th>Action</th></tr></thead>
+        <tbody>${radar.map(r=>`<tr><td><strong>${r.title}</strong></td><td class="mono">${r.radar.discoveredYear}</td><td><span class="badge neutral">${r.platform}</span></td><td><span class="badge warn">${r.radar.latestReveal}</span></td><td class="mono">${r.radar.window}</td><td class="mono">${fmtINR(r.radar.targetPrice)}</td><td><button class="btn-primary game" style="padding:4px 10px;font-size:11.5px" onclick="convertRadarToOwned('${r.id}')">Convert</button></td></tr>`).join('')}</tbody>
+      </table></div></div>
+    ` : `
+      <div class="table-card"><div class="table-scroll"><table>
+        <thead><tr><th>Game</th><th>Platform</th><th>Genre</th><th>Hours</th><th>Value</th><th>Status</th><th>Quick Action</th></tr></thead>
+        <tbody>${owned.filter(g=>g.status===activeGameTab).map(g=>{const cph=g.hours>0?Math.round(g.price/g.hours):g.price;return `<tr><td><strong>${g.title}</strong></td><td><span class="badge neutral">${g.platform}</span></td><td>${g.genre}</td><td class="mono">${g.hours} hrs</td><td>${g.hours===0?'<span class="badge danger">Unplayed</span>':`<span class="badge ${cph<=100?'success':'warn'}">₹${cph}/h</span>`}</td><td><span class="badge neutral">${g.status}</span></td><td><button class="mini-btn" onclick="addPlayHours('${g.id}',2)">+2h</button></td></tr>`;}).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No titles in this tab.</td></tr>`}</tbody>
+      </table></div></div>
+    `}
+  `;
+}
+
+function convertRadarToOwned(id){
+  const r=gamesData.find(x=>x.id===id); if(!r)return;
+  const p=prompt(`Enter price paid for "${r.title}" (₹):`, r.radar.targetPrice||3999);
+  if(p && !isNaN(p)){ r.isOwned=true; r.status='Backlog'; r.price=parseInt(p,10); r.hours=0; r.store=r.platform==='PC'?'Steam':'PlayStation Store'; r.date=new Date().toISOString().slice(0,10); activeGameTab='Backlog'; renderApp(); }
+}
+
+function renderGamesAnalytics(c){
+  const owned=gamesData.filter(g=>g.isOwned), totalSpend=owned.reduce((s,g)=>s+(g.price||0),0), totalHours=owned.reduce((s,g)=>s+g.hours,0);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>📈 Gaming Analytics</h1><p>Cost-per-hour efficiency &amp; hardware distribution</p></div></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Avg Cost / Hour</div><div class="kpi-val mono" style="color:var(--game-accent)">${fmtINR(Math.round(totalSpend/Math.max(1,totalHours)))}/hr</div><div class="kpi-sub">${fmtINR(totalSpend)} / ${totalHours}h</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top Value</div><div class="kpi-val">Hollow Knight</div><div class="kpi-sub">₹19 / hr</div></div>
+      <div class="kpi-card"><div class="kpi-label">Primary Platform</div><div class="kpi-val">PC (Steam)</div><div class="kpi-sub">4 owned titles</div></div>
+      <div class="kpi-card"><div class="kpi-label">Completion Rate</div><div class="kpi-val" style="color:var(--success)">${Math.round((owned.filter(g=>g.status==='Completed').length/Math.max(1,owned.length))*100)}%</div><div class="kpi-sub">${owned.filter(g=>g.status==='Completed').length} of ${owned.length}</div></div>
+    </div>
+  `;
+}
+
+function renderGamesStats(c){
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🔢 Gaming Stats Matrix</h1><p>2026 – 2030 storefront spend &amp; ROI</p></div></div>
+    <div class="table-card"><div class="stats-table-header"><h3>Storefront Spend (₹)</h3><span class="badge neutral">2026 – 2030</span></div>
+      <table><thead><tr><th>Storefront</th><th style="text-align:right">2026</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody>
+        <tr><td>Steam (PC)</td><td class="mono" style="text-align:right">₹7,746</td><td class="mono" style="text-align:right">₹7,746</td></tr>
+        <tr><td>PlayStation Store (PS5)</td><td class="mono" style="text-align:right">₹6,498</td><td class="mono" style="text-align:right">₹6,498</td></tr>
+        <tr><td>Microsoft Store (Xbox)</td><td class="mono" style="text-align:right">₹4,999</td><td class="mono" style="text-align:right">₹4,999</td></tr>
+        <tr class="total-row"><td>TOTAL</td><td class="mono" style="text-align:right;color:var(--game-accent)">₹19,243</td><td class="mono" style="text-align:right;color:var(--game-accent)">₹19,243</td></tr>
+      </tbody></table>
+    </div>
+  `;
+}
+
+function renderGamesPlayLog(c){
+  const sessions=gamesData.filter(g=>g.isOwned&&g.hours>0);
+  c.innerHTML = `<div class="page-head"><div><h1>⏱️ Play Session Log</h1><p>Active gameplay hours logged</p></div></div>
+    <div class="table-card"><table><thead><tr><th>Game</th><th>Platform</th><th>Hours</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>${sessions.map(s=>`<tr><td><strong>${s.title}</strong></td><td>${s.platform}</td><td class="mono" style="color:var(--game-accent);font-weight:700">${s.hours} hrs</td><td class="mono">${s.date}</td><td><span class="badge neutral">${s.status}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderGamesPurchases(c){
+  const purchases=gamesData.filter(g=>g.isOwned), total=purchases.reduce((s,g)=>s+(g.price||0),0);
+  c.innerHTML = `<div class="page-head"><div><h1>🧾 Purchase Log</h1><p>Storefront receipts</p></div><span class="badge success" style="padding:6px 12px">Total: ${fmtINR(total)}</span></div>
+    <div class="table-card"><table><thead><tr><th>Game</th><th>Platform</th><th>Store</th><th>Date</th><th>Price</th></tr></thead>
+    <tbody>${purchases.map(p=>`<tr><td><strong>${p.title}</strong></td><td>${p.platform}</td><td>${p.store}</td><td class="mono">${p.date}</td><td class="mono" style="font-weight:700;color:var(--game-accent)">${fmtINR(p.price)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderGamesReminders(c){
+  const radar=gamesData.filter(g=>!g.isOwned);
+  c.innerHTML = `<div class="page-head"><div><h1>🔔 Games Reminders</h1><p>Upcoming releases &amp; backlog check</p></div></div>
+    <div class="table-card"><table><thead><tr><th>Game</th><th>Platform</th><th>Expected Window</th><th>Target Budget</th></tr></thead>
+    <tbody>${radar.map(r=>`<tr><td><strong>${r.title}</strong></td><td>${r.platform}</td><td class="mono">${r.radar.window}</td><td class="mono">${fmtINR(r.radar.targetPrice)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ============================================================
+   WORKSPACES & SYSTEM
+   ============================================================ */
+function renderMoviesWorkspace(c){
+  const ottBills=billsServices.filter(b=>b.category==='OTT');
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🎬 Movies Workspace</h1><p>Media library paired side-by-side with OTT subscription costs</p></div></div>
+    <div class="chart-row equal">
+      <div class="chart-card"><h3>Media Sample</h3><div class="stat-list">${mediaItems.slice(0,5).map(m=>`<div class="stat-row"><span><strong>${m.title}</strong></span><span class="badge neutral">${m.status}</span></div>`).join('')}</div></div>
+      <div class="chart-card"><h3>Active OTT Subscriptions</h3><div class="stat-list">${ottBills.map(b=>`<div class="stat-row"><span><strong>${b.name}</strong></span><span class="v" style="color:var(--bills-accent)">${fmtINR(b.cost)}</span></div>`).join('')}</div></div>
+    </div>
+  `;
+}
+
+function renderGamesWorkspace(c){
+  const owned=gamesData.filter(g=>g.isOwned);
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🎮 Games Workspace</h1><p>Library backlog paired side-by-side with spend</p></div></div>
+    <div class="chart-row equal">
+      <div class="chart-card"><h3>Owned Backlog &amp; Playing</h3><div class="stat-list">${owned.slice(0,5).map(g=>`<div class="stat-row"><span><strong>${g.title}</strong></span><span class="badge neutral">${g.status}</span></div>`).join('')}</div></div>
+      <div class="chart-card"><h3>Spend Summary</h3><div class="stat-list">${owned.slice(0,5).map(g=>`<div class="stat-row"><span>${g.title}</span><span class="v" style="color:var(--game-accent)">${fmtINR(g.price)}</span></div>`).join('')}</div></div>
+    </div>
+  `;
+}
+
+function renderSettings(c){
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  c.innerHTML = `
+    <div class="page-head"><div><h1>⚙️ Settings</h1><p>Theme &amp; display preferences matching full-stack</p></div></div>
+    <div class="chart-card" style="max-width:640px;">
+      <h3>Appearance Theme</h3>
+      <p class="sub">Exact color palettes from full-stack/frontend/src/index.css</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${[['light','☀️ Light'],['dark','🌙 Dark'],['oled','⬛ OLED'],['blue','🔵 Blue'],['green','🟢 Green']].map(([k,l])=>`<button class="chip ${cur===k?'active':''}" onclick="setTheme('${k}')">${l}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderMasterData(c){
+  c.innerHTML = `
+    <div class="page-head"><div><h1>🗄️ Master Data</h1><p>Reference categories &amp; billing options used across Ledger &amp; Reel</p></div></div>
+    <div class="chart-row thirds">
+      <div class="chart-card"><h3>Bill Categories</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${['OTT','Utilities','Recharges','Other'].map(x=>`<span class="badge neutral">${x}</span>`).join('')}</div></div>
+      <div class="chart-card"><h3>Billing Cycles</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${['Monthly','28 Days','56 Days','84 Days','Quarterly','180 Days','Yearly','Custom'].map(x=>`<span class="badge success">${x}</span>`).join('')}</div></div>
+      <div class="chart-card"><h3>Media Industries</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${['Tollywood','Bollywood','Kollywood','Mollywood','Sandalwood','Hollywood','Anime'].map(x=>`<span class="badge warn">${x}</span>`).join('')}</div></div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   MODALS LOGIC (including Bills Add Service & Log Payment)
+   ============================================================ */
+function openModal(id){ document.getElementById(id).classList.add('on'); }
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+
+let currentAddGameType = 'Radar';
+function setAddGameType(type){
+  currentAddGameType = type;
+  document.querySelectorAll('.type-selector-card').forEach(x=>x.classList.remove('active'));
+  document.getElementById(type==='Radar'?'typeCardRadar':type==='Owned'?'typeCardOwned':'typeCardFinished').classList.add('active');
+  document.getElementById('modalTypeBadge').textContent = type==='Radar'?'Radar Prospect':type==='Owned'?'Owned Asset':'Completed Asset';
+  document.getElementById('sectionRadarFields').style.display = type==='Radar'?'block':'none';
+  document.getElementById('sectionOwnedFields').style.display = type==='Owned'?'block':'none';
+  document.getElementById('sectionFinishedFields').style.display = type==='Finished'?'block':'none';
+}
+function openGameModalSmart(){
+  setAddGameType(activeGameTab==='Radar'?'Radar':'Owned');
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById('gPurchaseDate').value=today;
+  document.getElementById('gCompletedDate').value=today;
+  openModal('gameModal');
+}
+function saveMasterGameForm(){
+  const title=document.getElementById('gTitle').value.trim(); if(!title){ alert('Please enter a Game Title'); return; }
+  const platform=document.getElementById('gPlatform').value, genre=document.getElementById('gGenre').value;
+  if(currentAddGameType==='Radar'){
+    gamesData.unshift({id:'r_'+Date.now(),title,platform,genre,status:'Radar',isOwned:false,hours:0,radar:{discoveredYear:parseInt(document.getElementById('gDiscoveredYear').value)||2026,latestReveal:document.getElementById('gRevealStage').value,window:document.getElementById('gReleaseWindow').value||'TBA',notes:document.getElementById('gNotes').value||'',targetPrice:parseInt(document.getElementById('gTargetPrice').value)||4999}});
+    activeGameTab='Radar';
+  } else if(currentAddGameType==='Owned'){
+    gamesData.unshift({id:'g_'+Date.now(),title,platform,genre,status:document.getElementById('gActivePlacement').value,isOwned:true,hours:parseInt(document.getElementById('gHoursPlayed').value)||0,price:parseInt(document.getElementById('gPricePaid').value)||0,store:document.getElementById('gStorefront').value,date:document.getElementById('gPurchaseDate').value||new Date().toISOString().slice(0,10)});
+    activeGameTab=document.getElementById('gActivePlacement').value;
+  } else {
+    gamesData.unshift({id:'g_'+Date.now(),title,platform,genre,status:'Completed',isOwned:true,hours:parseInt(document.getElementById('gFinishedHours').value)||20,price:parseInt(document.getElementById('gFinishedPrice').value)||0,store:document.getElementById('gFinishedStore').value,date:document.getElementById('gCompletedDate').value||new Date().toISOString().slice(0,10)});
+    activeGameTab='Completed';
+  }
+  document.getElementById('gTitle').value=''; closeModal('gameModal'); navigate('games-library');
+}
+function saveMediaItem(){
+  const title=document.getElementById('mTitle').value.trim(); if(!title){ alert('Enter a title'); return; }
+  mediaItems.unshift({id:Date.now(),title,catalog:document.getElementById('mCatalog').value,industry:document.getElementById('mIndustry').value,language:document.getElementById('mLanguage').value,format:document.getElementById('mFormat').value,status:document.getElementById('mStatus').value,rewatches:0,year:2026,franchise:document.getElementById('mFranchise').value});
+  document.getElementById('mTitle').value=''; closeModal('itemModal'); navigate('tracker-library');
+}
+
+/* Bills: Add Service */
+function calcDateOffset(baseStr, cycle, customDays){
+  const d = new Date((baseStr || new Date().toISOString().slice(0,10)) + 'T00:00:00');
+  if(isNaN(d.getTime())) return new Date().toISOString().slice(0,10);
+  if(cycle==='Custom') d.setDate(d.getDate() + (parseInt(customDays,10)||30));
+  else if(cycle==='28 Days') d.setDate(d.getDate()+28);
+  else if(cycle==='56 Days') d.setDate(d.getDate()+56);
+  else if(cycle==='84 Days') d.setDate(d.getDate()+84);
+  else if(cycle==='Quarterly') d.setDate(d.getDate()+90);
+  else if(cycle==='180 Days') d.setDate(d.getDate()+180);
+  else if(cycle==='Yearly') d.setFullYear(d.getFullYear()+1);
+  else d.setMonth(d.getMonth()+1);
+  return d.toISOString().slice(0,10);
+}
+function openServiceModal(){
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById('sName').value='';
+  document.getElementById('sCost').value='';
+  document.getElementById('sRemark').value='';
+  document.getElementById('sStartDate').value=today;
+  document.getElementById('sCycle').value='Monthly';
+  document.getElementById('sCustomDaysWrap').style.display='none';
+  recalcServiceRenewal();
+  openModal('serviceModal');
+}
+function onServiceCycleChange(){
+  document.getElementById('sCustomDaysWrap').style.display = document.getElementById('sCycle').value==='Custom'?'block':'none';
+  recalcServiceRenewal();
+}
+function recalcServiceRenewal(){
+  document.getElementById('sRenewalDate').value = calcDateOffset(document.getElementById('sStartDate').value, document.getElementById('sCycle').value, document.getElementById('sCustomDays').value);
+}
+function saveBillService(){
+  const name=document.getElementById('sName').value.trim(); if(!name){ alert('Enter service name'); return; }
+  const cycle=document.getElementById('sCycle').value==='Custom'?`${parseInt(document.getElementById('sCustomDays').value,10)||30} Days`:document.getElementById('sCycle').value;
+  billsServices.push({name,category:document.getElementById('sCategory').value,cost:parseFloat(document.getElementById('sCost').value)||0,cycle,status:document.getElementById('sStatus').value,renewalDate:document.getElementById('sRenewalDate').value,remark:document.getElementById('sRemark').value.trim()});
+  closeModal('serviceModal'); navigate('bills-services');
+}
+
+/* Bills: Log Payment (matches full-stack LogPaymentModal) */
+function openPaymentModal(prefillService){
+  const sel=document.getElementById('pService');
+  sel.innerHTML = billsServices.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+  if(prefillService && billsServices.some(s=>s.name===prefillService)) sel.value=prefillService;
+  document.getElementById('pDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('pStatus').value='Paid';
+  document.getElementById('pCycle').value='Default';
+  document.getElementById('pCustomDaysWrap').style.display='none';
+  document.getElementById('pRemark').value='';
+  paymentDueMode='auto'; updateDueModeChips();
+  onPaymentServiceChange();
+  openModal('paymentModal');
+}
+function onPaymentServiceChange(){
+  const svc=billsServices.find(s=>s.name===document.getElementById('pService').value);
+  if(svc && document.getElementById('pStatus').value!=='Paused') document.getElementById('pAmount').value=svc.cost;
+  recalcPaymentDue();
+}
+function onPaymentStatusChange(){
+  const st=document.getElementById('pStatus').value;
+  const amt=document.getElementById('pAmount');
+  amt.disabled=(st==='Paused');
+  if(st==='Paused'){ amt.value=0; if(!document.getElementById('pRemark').value) document.getElementById('pRemark').value='Paused – no payment'; }
+  document.getElementById('pSaveBtn').textContent = st==='Paused'?'Log pause month':'Save payment';
+}
+function onPaymentCycleChange(){
+  document.getElementById('pCustomDaysWrap').style.display = document.getElementById('pCycle').value==='Custom'?'block':'none';
+  recalcPaymentDue();
+}
+function setPaymentDueMode(mode){ paymentDueMode=mode; updateDueModeChips(); if(mode==='auto') recalcPaymentDue(); }
+function updateDueModeChips(){
+  document.getElementById('dueModeAuto').classList.toggle('active', paymentDueMode==='auto');
+  document.getElementById('dueModeManual').classList.toggle('active', paymentDueMode==='manual');
+}
+function recalcPaymentDue(){
+  if(paymentDueMode!=='auto') return;
+  const svc=billsServices.find(s=>s.name===document.getElementById('pService').value);
+  const c=document.getElementById('pCycle').value;
+  const eff = c==='Default' ? (svc?.cycle||'Monthly') : c;
+  document.getElementById('pNextRenewal').value = calcDateOffset(document.getElementById('pDate').value, eff, document.getElementById('pCustomDays').value);
+}
+function applyPaymentPreset(days){
+  const d=new Date((document.getElementById('pDate').value||new Date().toISOString().slice(0,10))+'T00:00:00');
+  d.setDate(d.getDate()+days);
+  document.getElementById('pNextRenewal').value=d.toISOString().slice(0,10);
+  setPaymentDueMode('manual');
+}
+function applyPaymentMonthPreset(m){
+  const d=new Date((document.getElementById('pDate').value||new Date().toISOString().slice(0,10))+'T00:00:00');
+  d.setMonth(d.getMonth()+m);
+  document.getElementById('pNextRenewal').value=d.toISOString().slice(0,10);
+  setPaymentDueMode('manual');
+}
+function savePaymentLog(){
+  const service=document.getElementById('pService').value;
+  const status=document.getElementById('pStatus').value;
+  const date=document.getElementById('pDate').value;
+  const amount=parseFloat(document.getElementById('pAmount').value)||0;
+  const method=document.getElementById('pMethod').value;
+  const nextRenewal=document.getElementById('pNextRenewal').value;
+  const remark=document.getElementById('pRemark').value.trim();
+  billsLog.unshift({service,status,date,amount,method,nextRenewal,remark});
+  const svc=billsServices.find(s=>s.name===service);
+  if(svc && nextRenewal) svc.renewalDate=nextRenewal;
+  closeModal('paymentModal'); navigate('bills-log');
+}
+
+/* BOOT */
+try {
+  const savedTheme = localStorage.getItem('lr_preview_theme');
+  if(savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); document.getElementById('themeSelect').value = savedTheme; }
+} catch {}
+renderSidebar();
+renderApp();
+</script>
+</body>
+</html>
